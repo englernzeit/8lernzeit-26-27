@@ -82,6 +82,7 @@ import { createWordMaster } from "../components/wordMaster.js";
 import { createPictureVocab } from "../components/pictureVocab.js";
 import { buildAnswerSheetPdf, downloadPdf } from "../utils/pdf.js";
 import { isNumberedTask, liveEntries, stepTally, taskKeyOf, taskRows } from "./taskReport.js";
+import { rememberCard } from "./taskMemory.js";
 
 /** The six fields of the Step 4 "dream profile" builder, in PDF order. */
 const PROFILE_FIELDS = ["username", "bio", "post1", "post2", "post3", "nevershare"];
@@ -1481,10 +1482,15 @@ function buildCard(step, data, index, taskNo, ctx) {
   if (isNumberedTask(data.type)) card.dataset.taskNo = String(taskNo);
 
   // A Check button announces its verdict (see checkButton in exercises.js);
-  // storing it here means the score survives a reload, which the sheet needs
-  // because the exercises themselves reset to empty on every mount.
+  // storing it here means the score survives a reload. Only a real score is
+  // kept: some cards use the same line to nag ("Tap an idea first"), and that
+  // is not a verdict to remember — nor a reason to re-run Check on the card
+  // when it next mounts.
   card.addEventListener("exo:checked", (event) => {
-    if (ctx) setAnswer(ctx.unitId, ctx.sectionId, `${taskKey}-check`, event.detail.text);
+    const verdict = event.detail?.text ?? "";
+    if (ctx && /\d+\s*\/\s*\d+/.test(verdict)) {
+      setAnswer(ctx.unitId, ctx.sectionId, `${taskKey}-check`, verdict);
+    }
   });
   if (data.type === "game") card.classList.add("taskcard--game");
   // A video card is just its player; tag it so page backgrounds can skip it.
@@ -2318,6 +2324,24 @@ function buildCard(step, data, index, taskNo, ctx) {
   // them, or the array-form checklists in other sections crash here.
   if (data.blogScene || data.blockChecklist) card.classList.add("taskcard--blogscene");
   if (data.blockChecklist) card.appendChild(buildBlockChecklist(data.blockChecklist));
+
+  // The self-checking exercises keep their answers in their own closures, so
+  // they would start empty after every refresh. Give the finished card a
+  // memory — it reads its fields out of the DOM, so the exercises stay
+  // unaware of storage (see taskMemory.js).
+  if (ctx) {
+    // Read the store once for the whole card and keep the copy in step: a page
+    // of gap fills has a few hundred fields, and each would otherwise parse
+    // the whole answer set again.
+    const saved = getAnswers(ctx.unitId, ctx.sectionId);
+    rememberCard(card, taskKey, {
+      get: (key) => saved[key] ?? "",
+      set: (key, value) => {
+        saved[key] = value;
+        setAnswer(ctx.unitId, ctx.sectionId, key, value);
+      },
+    });
+  }
 
   return card;
 }
