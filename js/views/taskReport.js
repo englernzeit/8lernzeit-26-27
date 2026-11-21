@@ -125,7 +125,9 @@ export function taskRows(view, content, answers) {
 
   for (const step of content.steps ?? []) {
     let taskNo = 0;
-    const tally = { right: 0, total: 0, started: 0, tasks: 0 };
+    // `started`/`tasks` count the graded tasks; `touched` also counts a game,
+    // so a step where the learner only played one is still shown.
+    const tally = { right: 0, total: 0, started: 0, tasks: 0, touched: false };
     byStep.set(step.step, tally);
 
     step.cards.forEach((card, i) => {
@@ -140,6 +142,7 @@ export function taskRows(view, content, answers) {
 
       if (card.type === "game") {
         // The game is fun, not graded — it is listed, but stays out of the totals.
+        if (state.started) tally.touched = true;
         rows.push({
           step: step.step,
           index: i,
@@ -156,6 +159,7 @@ export function taskRows(view, content, answers) {
       if (state.started) {
         started += 1;
         tally.started += 1;
+        tally.touched = true;
       }
       if (state.score) {
         right += state.score.right;
@@ -195,8 +199,10 @@ export function stepTally(tally) {
  */
 function stateOf(cardEl, card, answers, key) {
   if (card.type === "game") {
-    const r = answers[`${key}-game`];
-    return { state: r ? "played" : "not played", score: null, started: Boolean(r) };
+    // The games report how they went ("2/3 words"), which says more than
+    // "played" — and is the only sign the learner opened one at all.
+    const played = answers[`${key}-game`];
+    return { state: played || "not played", score: null, started: Boolean(played) };
   }
 
   const live = /** @type {HTMLElement|null} */ (cardEl.querySelector(".exo__checkbar"))?.dataset

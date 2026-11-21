@@ -816,7 +816,14 @@ export function createSentenceBuild({ sentences }) {
  *
  * @param {{ game?: string, words?: Array<{word: string, hint: string}> }} data
  */
-export function createGame(data) {
+/**
+ * @param {object} data
+ * @param {(round: {saved: number, eaten: number}) => void} [onResult]  called
+ *   at the end of every round with the tally so far in THIS sitting (the game
+ *   is in an iframe and starts over whenever the page reloads). It is the only
+ *   sign the game was played at all, which the answer sheet reports.
+ */
+export function createGame(data, onResult) {
   if (data.game === "monster-hangman" && data.words?.length) {
     const wrap = document.createElement("div");
     wrap.className = "exo exo-game";
@@ -828,10 +835,14 @@ export function createGame(data) {
       data.words.map((it) => `${it.word}|${it.hint ?? ""}`).join("\n"),
     );
     frame.src = `assets/games/monster-hangman/index.html?w=${w}`;
-    // The game posts its real height; fit the frame to it exactly.
+    // The game posts its real height; fit the frame to it exactly. It also
+    // posts the result of each finished round.
     window.addEventListener("message", (e) => {
-      if (e.source === frame.contentWindow && e.data?.type === "gameHeight") {
+      if (e.source !== frame.contentWindow) return;
+      if (e.data?.type === "gameHeight") {
         frame.style.height = `${e.data.h}px`;
+      } else if (e.data?.type === "gameResult") {
+        onResult?.({ saved: Number(e.data.saved) || 0, eaten: Number(e.data.eaten) || 0 });
       }
     });
     wrap.appendChild(frame);

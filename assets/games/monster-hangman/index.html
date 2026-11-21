@@ -251,6 +251,14 @@
   $("heroImg").setAttribute("href", IMG.hero);
 
   let word="", hint="", guessed=new Set(), errors=0, score=0, level=1, over=false, lastIdx=-1;
+  let eaten=0;
+
+  /* Tell the page how the round went. The site stores it on the learner's
+     answer sheet, which otherwise cannot tell a played game from a skipped
+     one — the game lives in an iframe and shares nothing else. */
+  function postResult(){
+    try { parent.postMessage({ type:"gameResult", saved: level-1, eaten }, "*"); } catch(e){}
+  }
 
   function pickWord(){
     let i; do { i = Math.floor(Math.random()*WORDS.length); } while (WORDS.length>1 && i===lastIdx);
@@ -305,10 +313,13 @@
     level++; $("level").textContent=level;
     scene.classList.add("flyaway");
     showOverlay("Saved! 🎈", `The word: <b>${word}</b>`);
+    postResult();
   }
 
   function lose(){
     over=true;
+    eaten++;
+    postResult();
     setTimeout(()=>{
       scene.classList.add("chomped");
       showOverlay("Chomp! Eaten…", `The word was: <b>${word}</b>`);

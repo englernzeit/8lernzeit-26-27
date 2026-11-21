@@ -717,7 +717,7 @@ function downloadAnswerSheet(view, unit, section, content, name) {
         state: row.state,
         entries: collectCardEntries(s.cards[row.index], row.key, answers, cardFor),
       }));
-    if (tally?.started || tasks.some((t) => t.entries.length)) {
+    if (tally?.touched || tasks.some((t) => t.entries.length)) {
       steps.push({ heading, score: stepTally(tally), tasks });
       worked.push(tally);
     } else {
@@ -1956,9 +1956,25 @@ function buildCard(step, data, index, taskNo, ctx) {
       );
       break;
     }
-    case "game":
-      body.appendChild(createGame(data));
+    case "game": {
+      const key = `step${step.step}-task${index + 1}-game`;
+      // The game restarts its own count on every page load, so what it reports
+      // is added to whatever was played before — otherwise one unlucky round
+      // today would wipe out a good run yesterday.
+      const earlier = /(\d+)\/(\d+)/.exec(
+        (ctx ? getAnswers(ctx.unitId, ctx.sectionId)[key] : "") ?? "",
+      );
+      const wasSaved = earlier ? Number(earlier[1]) : 0;
+      const wasPlayed = earlier ? Number(earlier[2]) : 0;
+      body.appendChild(
+        createGame(data, ({ saved, eaten }) => {
+          if (!ctx) return;
+          const total = `${wasSaved + saved}/${wasPlayed + saved + eaten} words`;
+          setAnswer(ctx.unitId, ctx.sectionId, key, total);
+        }),
+      );
       break;
+    }
     case "profile-builder": {
       const base = `step${step.step}-task${index + 1}-profile`;
       const saved = ctx ? getAnswers(ctx.unitId, ctx.sectionId) : {};
