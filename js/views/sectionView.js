@@ -81,7 +81,7 @@ import {
 import { createWordMaster } from "../components/wordMaster.js";
 import { createPictureVocab } from "../components/pictureVocab.js";
 import { buildAnswerSheetPdf, downloadPdf } from "../utils/pdf.js";
-import { isNumberedTask, liveEntries, taskKeyOf, taskRows } from "./taskReport.js";
+import { isNumberedTask, liveEntries, stepTally, taskKeyOf, taskRows } from "./taskReport.js";
 
 /** The six fields of the Step 4 "dream profile" builder, in PDF order. */
 const PROFILE_FIELDS = ["username", "bio", "post1", "post2", "post3", "nevershare"];
@@ -678,14 +678,6 @@ function buildNamePdfCluster(view, unit, section, content) {
   return cluster;
 }
 
-/** "4 of 5 tasks · 18 of 22 right", or nothing when a step has no score. */
-function stepScore(tally) {
-  if (!tally?.tasks) return "";
-  const parts = [`${tally.started} of ${tally.tasks} tasks`];
-  if (tally.total) parts.push(`${tally.right} of ${tally.total} right`);
-  return parts.join(" · ");
-}
-
 /**
  * @param {HTMLElement} view
  * @param {object} unit
@@ -706,229 +698,294 @@ function downloadAnswerSheet(view, unit, section, content, name) {
   // One line per task: attempted or not, and how much of it was right.
   const report = taskRows(view, content, answers);
 
-  // Every task contributes what it has: the free text from the store, and for
-  // the exercises that mark themselves, the state left on the page.
-  const steps = content.steps
-    .map((s) => ({
-      heading: s.subtitle ? `Step ${s.step} — ${s.subtitle}` : `Step ${s.step}`,
-      score: stepScore(report.byStep.get(s.step)),
-      items: s.cards.flatMap((card, i) => {
-        const base = `step${s.step}-task${i + 1}`;
-        if (card.type === "profile-builder") {
-          return PROFILE_FIELDS.map((f) => ({
-            label: `${card.title} — ${PROFILE_LABELS[f]}`,
-            answer: answers[`${base}-profile-${f}`] ?? "",
-          }));
-        }
-        if (card.type === "caption-builder") {
-          return CAPTION_FIELDS.map((f) => ({
-            label: `${card.title} — ${CAPTION_LABELS[f]}`,
-            answer: answers[`${base}-caption-${f}`] ?? "",
-          }));
-        }
-        if (card.type === "email-builder") {
-          return EMAIL_FIELDS.map((f) => ({
-            label: `${card.title} — ${EMAIL_LABELS[f]}`,
-            answer: answers[`${base}-email-${f}`] ?? "",
-          }));
-        }
-        if (card.type === "email-fixer") {
-          return FIXER_FIELDS.map((f) => ({
-            label: `${card.title} — ${FIXER_LABELS[f]}`,
-            answer: answers[`${base}-fix-${f}`] ?? "",
-          }));
-        }
-        if (card.type === "poster-builder") {
-          return POSTER_FIELDS.map((f) => ({
-            label: `${card.title} — ${POSTER_LABELS[f]}`,
-            answer: answers[`${base}-poster-${f}`] ?? "",
-          }));
-        }
-        if (card.type === "comic-strip") {
-          return card.panels.flatMap((panel, k) => [
-            { label: `${card.title} — Panel ${panel.n ?? k + 1} caption`, answer: answers[`${base}-comic-p${k}-cap`] ?? "" },
-            { label: `${card.title} — Panel ${panel.n ?? k + 1} speech`, answer: answers[`${base}-comic-p${k}-bubble`] ?? "" },
-          ]);
-        }
-        if (card.type === "comic-speech") {
-          return card.panels.flatMap((panel, k) =>
-            (panel.bubbles ?? []).map((_, j) => ({
-              label: `${card.title} — Panel ${panel.n ?? k + 1}, bubble ${j + 1}`,
-              answer: answers[`${base}-comicx-p${k}-b${j}`] ?? "",
-            })),
-          );
-        }
-        if (card.type === "problem-solve") {
-          // Print the sentences the way the sheet asks for them, so the
-          // teacher reads "Idea 2 is best, because …" and not two fragments.
-          const line = (part, word) => {
-            const n = (answers[`${base}-ps-${part}`] ?? "").trim();
-            const why = (answers[`${base}-ps-${part}Why`] ?? "").trim();
-            if (!n && !why) return null;
-            return {
-              label: card.title,
-              answer: `Idea ${n || "___"} is ${word}, because ${why || "…"}`,
-            };
-          };
-          return [line("best", "best"), card.objection ? line("worse", "worse") : null].filter(
-            Boolean,
-          );
-        }
-        if (card.type === "multiple-choice" && card.lineRef) {
-          // The self-check ran in-app; the sheet prints only the learner's
-          // line-number evidence (never validated, teacher checks it).
-          const refs = card.questions
-            .map((q, k) => {
-              const v = (answers[`${base}-line${k + 1}`] ?? "").trim();
-              return v ? `${k + 1} → Zeile ${v}` : null;
-            })
-            .filter(Boolean);
-          const picks = liveEntries(cardFor(base), card.title ?? "") ?? [];
-          return [
-            ...(refs.length
-              ? [{ label: `${card.title} — Beweis-Zeilen`, answer: refs.join(" · ") }]
-              : []),
-            ...picks.filter((entry) => entry.answer),
-          ];
-        }
-        if (card.type === "multiple-choice") {
-          // A choice card has `questions`, so without this it would fall into
-          // the written-questions branch below and print empty write-in lines.
-          // What it actually holds is the option the learner settled on.
-          return (liveEntries(cardFor(base), card.title ?? "") ?? []).filter(
-            (entry) => entry.answer,
-          );
-        }
-        if (
-          card.type === "dispatch-game" ||
-          card.type === "subway-game" ||
-          card.type === "bridge-game" ||
-          card.type === "call-game" ||
-          card.type === "quizshow-game"
-        ) {
-          // The finished result (deliveries/arrival/crossing/call/quiz + rank), if played.
-          const r = answers[`${base}-game`];
-          return r ? [{ label: card.title, answer: r }] : [];
-        }
-        if (card.type === "comment-fill") {
-          // Sam's completed comment prints as one whole text (like the
-          // Step-4 rule) — unfilled gaps become write-in blanks.
-          const t = (card.segments ?? [])
-            .map((s) => (typeof s === "string" ? s : answers[`${base}-cfill-${s.key}`] || "____"))
-            .join("");
-          return [{ label: card.title, answer: t.trim() }];
-        }
-        if (card.type === "comment-lab") {
-          // Step-4 house rule: the sheet shows the whole written comment.
-          const user = (answers[`${base}-clab-user`] ?? "").trim();
-          const text = (answers[`${base}-clab-text`] ?? "").trim();
-          return [{ label: card.title, answer: text ? (user ? `@${user}: ${text}` : text) : "" }];
-        }
-        if (card.type === "story-maker") {
-          // The sheet shows the finished story, not the seven separate
-          // blanks — the whole point is the text the learner produced.
-          const render = (tpl) =>
-            (tpl ?? [])
-              .map((seg) =>
-                typeof seg === "string"
-                  ? seg
-                  : answers[`${base}-story-${seg.blank}`] || "____",
-              )
-              .join("");
-          const story = card.scenes
-            ? card.scenes.map((sc) => render(sc.template)).join(" ")
-            : render(card.template);
-          return [{ label: card.title, answer: story.trim() }];
-        }
-        if (card.type === "bilingual-card") {
-          return card.rows.flatMap((row, k) => [
-            { label: `${card.title} — ${row.hazard} (EN)`, answer: answers[`${base}-bicard-r${k}-en`] ?? "" },
-            { label: `${card.title} — ${row.hazard} (DE)`, answer: answers[`${base}-bicard-r${k}-de`] ?? "" },
-          ]);
-        }
-        if (card.type === "sign-maker") {
-          return card.signs.map((sign, k) => ({
-            label: `${card.title} — ${sign.hint ?? `Sign ${k + 1}`}`,
-            answer: answers[`${base}-signs-s${k}`] ?? "",
-          }));
-        }
-        if (card.type === "bilingual-poster") {
-          const bp = `${base}-biposter`;
-          const items = [
-            { label: `${card.title} — Headline (EN)`, answer: answers[`${bp}-head-en`] ?? "" },
-            { label: `${card.title} — Überschrift (DE)`, answer: answers[`${bp}-head-de`] ?? "" },
-          ];
-          (card.tips ?? []).forEach((_, k) => {
-            items.push({ label: `${card.title} — Tip ${k + 1} (EN)`, answer: answers[`${bp}-tip${k}-en`] ?? "" });
-            items.push({ label: `${card.title} — Tipp ${k + 1} (DE)`, answer: answers[`${bp}-tip${k}-de`] ?? "" });
-          });
-          items.push({ label: `${card.title} — Emergency (EN)`, answer: answers[`${bp}-foot-en`] ?? "" });
-          items.push({ label: `${card.title} — Notfall (DE)`, answer: answers[`${bp}-foot-de`] ?? "" });
-          return items;
-        }
-        if (card.type === "paragraph-builder") {
-          return card.paragraph.sentences.map((sentence, k) => ({
-            label: `${card.paragraph.title} — ${sentence.starter}`,
-            answer: answers[`${base}-para-s${k}`] ?? "",
-          }));
-        }
-        if (card.type === "essay-editor" || card.type === "email-compose") {
-          return [{ label: card.title, answer: answers[`${base}-essay`] ?? "" }];
-        }
-        // Join any extra ruled writing lines (answerLines) into one answer.
-        const nLines = Math.max(1, card.answerLines || 1);
-        const joinLines = (k) => {
-          const b = `${base}s${k + 1}`;
-          const parts = [answers[b] ?? ""];
-          for (let li = 2; li <= nLines; li += 1) parts.push(answers[`${b}_${li}`] ?? "");
-          return parts.filter(Boolean).join(" ");
-        };
-        if (card.questions?.length) {
-          return card.questions.map((q, k) => ({
-            label: `${card.title}: ${q.q}`,
-            answer: joinLines(k),
-          }));
-        }
-        if (card.starters?.length) {
-          return card.starters.map((starter, k) => ({
-            label: `${card.title}: ${starter}`,
-            answer: joinLines(k),
-          }));
-        }
-        if (card.answer) {
-          return [{ label: card.title, answer: answers[base] ?? "" }];
-        }
-        // Everything else that marks itself — gaps, order, matching, choices.
-        // Its state lives in the card, not in the store, so it is read off the
-        // page. A task nobody touched prints nothing; the overview says so.
-        const live = liveEntries(cardFor(base), card.title ?? "");
-        return live?.some((entry) => entry.answer) ? live : [];
-      }),
-    }))
-    .filter((s) => s.items.length);
+  // Every task becomes one row: what became of it, and the work beside it.
+  // A step nobody opened is one word at the foot of the sheet, not a block —
+  // a learner only works the step for their own course.
+  const steps = [];
+  const idle = [];
+  /** The tallies of the steps that were actually worked — see the total below. */
+  const worked = [];
+  for (const s of content.steps) {
+    const heading = s.subtitle ? `Step ${s.step} — ${s.subtitle}` : `Step ${s.step}`;
+    const tally = report.byStep.get(s.step);
+    const tasks = report.rows
+      .filter((row) => row.step === s.step)
+      .map((row) => ({
+        no: row.no,
+        title: row.title,
+        state: row.state,
+        entries: collectCardEntries(s.cards[row.index], row.key, answers, cardFor),
+      }));
+    if (tally?.started || tasks.some((t) => t.entries.length)) {
+      steps.push({ heading, score: stepTally(tally), tasks });
+      worked.push(tally);
+    } else {
+      idle.push(heading);
+    }
+  }
 
   // Word Master result(s), if the learner played any course
-  const wmItems = [];
+  const wmTasks = [];
   for (const c of content.wordMaster?.courses ?? []) {
     if (!c.items?.length) continue;
-    const s = getWordMasterScore(unit.id, section.id, c.key);
-    if (s) wmItems.push({ label: `Sentences correct (${c.key.toUpperCase()})`, answer: `${s.correct} / ${s.total}` });
+    const score = getWordMasterScore(unit.id, section.id, c.key);
+    if (score) {
+      wmTasks.push({
+        no: "",
+        title: `Sentences (${c.key.toUpperCase()})`,
+        state: `${score.correct}/${score.total}`,
+        entries: [],
+      });
+    }
   }
-  if (wmItems.length) {
-    steps.unshift({ heading: "Word Master", items: wmItems });
-  }
+  if (wmTasks.length) steps.unshift({ heading: "Word Master", tasks: wmTasks });
 
   const blob = buildAnswerSheetPdf({
-    title: `${section.label} — Answer Sheet`,
-    subtitle: `English Explorer · Unit ${unit.number}: ${unit.label}`,
+    head: `Unit ${unit.number} · ${section.label}`,
     name,
     date: new Date().toLocaleDateString("de-DE"),
-    overview: report,
+    // The page carries one step per course, but a learner works only theirs,
+    // so the figure at the top sums the steps they opened — counting all three
+    // would make a finished sheet read as a third done.
+    total: stepTally(
+      worked.reduce(
+        (sum, t) => ({
+          tasks: sum.tasks + t.tasks,
+          started: sum.started + t.started,
+          right: sum.right + t.right,
+          total: sum.total + t.total,
+        }),
+        { tasks: 0, started: 0, right: 0, total: 0 },
+      ),
+    ),
     steps,
+    idle,
   });
 
-  const safe = (s) => s.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+  const safe = (str) => str.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
   downloadPdf(blob, `${safe(section.label)}_${safe(name)}.pdf`);
+}
+
+/**
+ * Everything one task holds, as the sheet prints it: the free text from the
+ * store and, for the exercises that mark themselves, the state left on the
+ * page. Answers the app confirmed right are dropped — the score column counts
+ * them and the sheet has one page to spend.
+ *
+ * @param {object} card
+ * @param {string} base     the stem this card's answers are keyed under
+ * @param {Record<string,string>} answers
+ * @param {(key: string) => HTMLElement|null} cardFor
+ * @returns {Array<{label: string, answer: string, mark?: "right"|"wrong"}>}
+ */
+function collectCardEntries(card, base, answers, cardFor) {
+  const entries = gatherCardEntries(card, base, answers, cardFor);
+  // The title has its own column on the sheet, so a label that repeats it
+  // would only eat into the width the answer needs.
+  const title = card.title ?? "";
+  return entries
+    .map((entry) => {
+      let label = entry.label ?? "";
+      if (title && label.startsWith(title)) {
+        label = label.slice(title.length).replace(/^[\s—:·-]+/, "");
+      }
+      // The sheet writes "label: answer", so a label already ending in a full
+      // stop or colon would read as "the story.: No. 9".
+      return { ...entry, label: label.replace(/[.:;]+\s*$/, "") };
+    })
+    .filter((entry) => String(entry.answer ?? "").trim() && entry.mark !== "right");
+}
+
+/** @returns {Array<{label?: string, answer: string, mark?: "right"|"wrong"}>} */
+function gatherCardEntries(card, base, answers, cardFor) {
+  if (card.type === "profile-builder") {
+    return PROFILE_FIELDS.map((f) => ({
+      label: `${card.title} — ${PROFILE_LABELS[f]}`,
+      answer: answers[`${base}-profile-${f}`] ?? "",
+    }));
+  }
+  if (card.type === "caption-builder") {
+    return CAPTION_FIELDS.map((f) => ({
+      label: `${card.title} — ${CAPTION_LABELS[f]}`,
+      answer: answers[`${base}-caption-${f}`] ?? "",
+    }));
+  }
+  if (card.type === "email-builder") {
+    return EMAIL_FIELDS.map((f) => ({
+      label: `${card.title} — ${EMAIL_LABELS[f]}`,
+      answer: answers[`${base}-email-${f}`] ?? "",
+    }));
+  }
+  if (card.type === "email-fixer") {
+    return FIXER_FIELDS.map((f) => ({
+      label: `${card.title} — ${FIXER_LABELS[f]}`,
+      answer: answers[`${base}-fix-${f}`] ?? "",
+    }));
+  }
+  if (card.type === "poster-builder") {
+    return POSTER_FIELDS.map((f) => ({
+      label: `${card.title} — ${POSTER_LABELS[f]}`,
+      answer: answers[`${base}-poster-${f}`] ?? "",
+    }));
+  }
+  if (card.type === "comic-strip") {
+    return card.panels.flatMap((panel, k) => [
+      { label: `${card.title} — Panel ${panel.n ?? k + 1} caption`, answer: answers[`${base}-comic-p${k}-cap`] ?? "" },
+      { label: `${card.title} — Panel ${panel.n ?? k + 1} speech`, answer: answers[`${base}-comic-p${k}-bubble`] ?? "" },
+    ]);
+  }
+  if (card.type === "comic-speech") {
+    return card.panels.flatMap((panel, k) =>
+      (panel.bubbles ?? []).map((_, j) => ({
+        label: `${card.title} — Panel ${panel.n ?? k + 1}, bubble ${j + 1}`,
+        answer: answers[`${base}-comicx-p${k}-b${j}`] ?? "",
+      })),
+    );
+  }
+  if (card.type === "problem-solve") {
+    // Print the sentences the way the sheet asks for them, so the
+    // teacher reads "Idea 2 is best, because …" and not two fragments.
+    const line = (part, word) => {
+      const n = (answers[`${base}-ps-${part}`] ?? "").trim();
+      const why = (answers[`${base}-ps-${part}Why`] ?? "").trim();
+      if (!n && !why) return null;
+      return {
+        label: card.title,
+        answer: `Idea ${n || "___"} is ${word}, because ${why || "…"}`,
+      };
+    };
+    return [line("best", "best"), card.objection ? line("worse", "worse") : null].filter(
+      Boolean,
+    );
+  }
+  if (card.type === "multiple-choice" && card.lineRef) {
+    // The self-check ran in-app; the sheet prints only the learner's
+    // line-number evidence (never validated, teacher checks it).
+    const refs = card.questions
+      .map((q, k) => {
+        const v = (answers[`${base}-line${k + 1}`] ?? "").trim();
+        return v ? `${k + 1} → Zeile ${v}` : null;
+      })
+      .filter(Boolean);
+    const picks = liveEntries(cardFor(base), card.title ?? "") ?? [];
+    return [
+      ...(refs.length
+        ? [{ label: `${card.title} — Beweis-Zeilen`, answer: refs.join(" · ") }]
+        : []),
+      ...picks.filter((entry) => entry.answer),
+    ];
+  }
+  if (card.type === "multiple-choice") {
+    // A choice card has `questions`, so without this it would fall into
+    // the written-questions branch below and print empty write-in lines.
+    // What it actually holds is the option the learner settled on.
+    return (liveEntries(cardFor(base), card.title ?? "") ?? []).filter(
+      (entry) => entry.answer,
+    );
+  }
+  if (
+    card.type === "dispatch-game" ||
+    card.type === "subway-game" ||
+    card.type === "bridge-game" ||
+    card.type === "call-game" ||
+    card.type === "quizshow-game"
+  ) {
+    // The finished result (deliveries/arrival/crossing/call/quiz + rank), if played.
+    const r = answers[`${base}-game`];
+    return r ? [{ label: card.title, answer: r }] : [];
+  }
+  if (card.type === "comment-fill") {
+    // Sam's completed comment prints as one whole text (like the
+    // Step-4 rule) — unfilled gaps become write-in blanks.
+    const t = (card.segments ?? [])
+      .map((s) => (typeof s === "string" ? s : answers[`${base}-cfill-${s.key}`] || "____"))
+      .join("");
+    return [{ label: card.title, answer: t.trim() }];
+  }
+  if (card.type === "comment-lab") {
+    // Step-4 house rule: the sheet shows the whole written comment.
+    const user = (answers[`${base}-clab-user`] ?? "").trim();
+    const text = (answers[`${base}-clab-text`] ?? "").trim();
+    return [{ label: card.title, answer: text ? (user ? `@${user}: ${text}` : text) : "" }];
+  }
+  if (card.type === "story-maker") {
+    // The sheet shows the finished story, not the seven separate
+    // blanks — the whole point is the text the learner produced.
+    const render = (tpl) =>
+      (tpl ?? [])
+        .map((seg) =>
+          typeof seg === "string"
+            ? seg
+            : answers[`${base}-story-${seg.blank}`] || "____",
+        )
+        .join("");
+    const story = card.scenes
+      ? card.scenes.map((sc) => render(sc.template)).join(" ")
+      : render(card.template);
+    return [{ label: card.title, answer: story.trim() }];
+  }
+  if (card.type === "bilingual-card") {
+    return card.rows.flatMap((row, k) => [
+      { label: `${card.title} — ${row.hazard} (EN)`, answer: answers[`${base}-bicard-r${k}-en`] ?? "" },
+      { label: `${card.title} — ${row.hazard} (DE)`, answer: answers[`${base}-bicard-r${k}-de`] ?? "" },
+    ]);
+  }
+  if (card.type === "sign-maker") {
+    return card.signs.map((sign, k) => ({
+      label: `${card.title} — ${sign.hint ?? `Sign ${k + 1}`}`,
+      answer: answers[`${base}-signs-s${k}`] ?? "",
+    }));
+  }
+  if (card.type === "bilingual-poster") {
+    const bp = `${base}-biposter`;
+    const items = [
+      { label: `${card.title} — Headline (EN)`, answer: answers[`${bp}-head-en`] ?? "" },
+      { label: `${card.title} — Überschrift (DE)`, answer: answers[`${bp}-head-de`] ?? "" },
+    ];
+    (card.tips ?? []).forEach((_, k) => {
+      items.push({ label: `${card.title} — Tip ${k + 1} (EN)`, answer: answers[`${bp}-tip${k}-en`] ?? "" });
+      items.push({ label: `${card.title} — Tipp ${k + 1} (DE)`, answer: answers[`${bp}-tip${k}-de`] ?? "" });
+    });
+    items.push({ label: `${card.title} — Emergency (EN)`, answer: answers[`${bp}-foot-en`] ?? "" });
+    items.push({ label: `${card.title} — Notfall (DE)`, answer: answers[`${bp}-foot-de`] ?? "" });
+    return items;
+  }
+  if (card.type === "paragraph-builder") {
+    return card.paragraph.sentences.map((sentence, k) => ({
+      label: `${card.paragraph.title} — ${sentence.starter}`,
+      answer: answers[`${base}-para-s${k}`] ?? "",
+    }));
+  }
+  if (card.type === "essay-editor" || card.type === "email-compose") {
+    return [{ label: card.title, answer: answers[`${base}-essay`] ?? "" }];
+  }
+  // Join any extra ruled writing lines (answerLines) into one answer.
+  const nLines = Math.max(1, card.answerLines || 1);
+  const joinLines = (k) => {
+    const b = `${base}s${k + 1}`;
+    const parts = [answers[b] ?? ""];
+    for (let li = 2; li <= nLines; li += 1) parts.push(answers[`${b}_${li}`] ?? "");
+    return parts.filter(Boolean).join(" ");
+  };
+  if (card.questions?.length) {
+    return card.questions.map((q, k) => ({
+      label: `${card.title}: ${q.q}`,
+      answer: joinLines(k),
+    }));
+  }
+  if (card.starters?.length) {
+    return card.starters.map((starter, k) => ({
+      label: `${card.title}: ${starter}`,
+      answer: joinLines(k),
+    }));
+  }
+  if (card.answer) {
+    return [{ label: card.title, answer: answers[base] ?? "" }];
+  }
+  // Everything else that marks itself — gaps, order, matching, choices.
+  // Its state lives in the card, not in the store, so it is read off the
+  // page. A task nobody touched yields nothing; its row says so.
+  return liveEntries(cardFor(base), card.title ?? "") ?? [];
 }
 
 /* ================= Slide deck ================================== */

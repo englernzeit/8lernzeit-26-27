@@ -6,7 +6,8 @@
  * much of it was right, and what the learner had on screen when they pressed
  * PDF. This module supplies all three:
  *
- *   taskRows()    — one overview row per task: status and score
+ *   taskRows()    — one row per task: what became of it, and its score
+ *   stepTally()   — the same, summed for one step
  *   liveEntries() — the state of the self-checking tasks, read off the page
  *
  * Both read the LIVE card DOM, because that is the honest answer to "what did
@@ -100,10 +101,13 @@ function writtenCount(cardEl) {
   return { filled, total: fields.length };
 }
 
-/* ---------- the overview ---------------------------------------- */
+/* ---------- one row per task ------------------------------------- */
 
 /**
- * One row per task, in screen order, plus the totals line.
+ * Every task of the page, in screen order, with what became of it. The sheet
+ * prints these as its rows, so the wording is kept to the width of a column:
+ * "4/5" when the app marked it, "wrote 2/5" when it is free writing,
+ * "not started" when nobody touched it.
  *
  * @param {HTMLElement} view      the mounted competence page
  * @param {object} content        the page's content module
@@ -112,7 +116,7 @@ function writtenCount(cardEl) {
  */
 export function taskRows(view, content, answers) {
   const rows = [];
-  /** Per step, so each step's heading can carry its own score. */
+  /** Per step, so each step's heading can carry its own tally. */
   const byStep = new Map();
   let started = 0;
   let tasks = 0;
@@ -123,6 +127,7 @@ export function taskRows(view, content, answers) {
     let taskNo = 0;
     const tally = { right: 0, total: 0, started: 0, tasks: 0 };
     byStep.set(step.step, tally);
+
     step.cards.forEach((card, i) => {
       if (isNumberedTask(card.type)) taskNo += 1;
       else if (card.type !== "game") return; // texts and media are not work
@@ -131,21 +136,24 @@ export function taskRows(view, content, answers) {
       const cardEl = view.querySelector(`[data-task-key="${key}"]`);
       const state = cardEl
         ? stateOf(cardEl, card, answers, key)
-        : { status: "not started", score: null };
+        : { state: "not started", score: null, started: false };
 
       if (card.type === "game") {
+        // The game is fun, not graded — it is listed, but stays out of the totals.
         rows.push({
           step: step.step,
-          no: "Game",
+          index: i,
+          key,
+          no: "",
           title: card.title ?? "Game",
-          status: state.status,
+          state: state.state,
         });
-        return; // the game is fun, not a graded task — it stays out of the totals
+        return;
       }
 
       tasks += 1;
       tally.tasks += 1;
-      if (state.score || state.started) {
+      if (state.started) {
         started += 1;
         tally.started += 1;
       }
@@ -157,69 +165,52 @@ export function taskRows(view, content, answers) {
       }
       rows.push({
         step: step.step,
+        index: i,
+        key,
         no: `${taskNo}`,
         title: card.title ?? card.kind ?? `Task ${taskNo}`,
-        status: state.status,
+        state: state.state,
       });
     });
-
-    // A learner only works their own course, so the step's own tally is the
-    // figure that matters — the page total below spans all three courses.
-    if (tally.tasks) {
-      rows.push({
-        step: step.step,
-        no: "",
-        title: `Step ${step.step} together`,
-        status: stepTally(tally),
-        total: true,
-      });
-    }
   }
 
   const summary =
-    `Whole page: ${started} of ${tasks} tasks attempted` +
-    (total ? `   ·   ${right} of ${total} answers right` : "   ·   nothing checked yet");
+    `${started}/${tasks} tasks` + (total ? `  ·  ${right}/${total} right` : "  ·  nothing checked");
 
   return { rows, summary, byStep };
 }
 
-/** "3 of 5 tasks · 11 of 14 right" for one step. */
-function stepTally(tally) {
-  const parts = [`${tally.started} of ${tally.tasks} tasks`];
-  if (tally.total) parts.push(`${tally.right} of ${tally.total} right`);
-  return parts.join(" · ");
+/** "3/5 tasks · 11/14 right" for one step. */
+export function stepTally(tally) {
+  if (!tally?.tasks) return "";
+  const parts = [`${tally.started}/${tally.tasks} tasks`];
+  if (tally.total) parts.push(`${tally.right}/${tally.total} right`);
+  return parts.join("  ·  ");
 }
 
 /**
- * The status of one task: a checked score if there is one, otherwise how much
+ * What became of one task: the score if the app marked it, otherwise how much
  * of it has been filled in. The live check bar wins over the saved score, so
  * a reloaded page reports this session's work and not last week's.
  */
 function stateOf(cardEl, card, answers, key) {
   if (card.type === "game") {
     const r = answers[`${key}-game`];
-    return { status: r ? `played — ${r}` : "not played", score: null, started: Boolean(r) };
+    return { state: r ? "played" : "not played", score: null, started: Boolean(r) };
   }
 
   const live = /** @type {HTMLElement|null} */ (cardEl.querySelector(".exo__checkbar"))?.dataset
     .result;
   const score = parseScore(live ?? answers[`${key}-check`]);
   if (score) {
-    const fixed = score.right === score.total ? " — all right" : "";
-    return {
-      status: `checked: ${score.right} of ${score.total} right${fixed}`,
-      score,
-      started: true,
-    };
+    return { state: `${score.right}/${score.total}`, score, started: true };
   }
 
   const tap = tapScore(cardEl);
   if (tap) {
-    if (!tap.right && !tap.misses) return { status: "not started", score: null, started: false };
+    if (!tap.right && !tap.misses) return { state: "not started", score: null, started: false };
     return {
-      status:
-        `${tap.right} of ${tap.total} right` +
-        (tap.misses ? ` (${tap.misses} wrong ${tap.misses === 1 ? "tap" : "taps"})` : ""),
+      state: `${tap.right}/${tap.total}`,
       score: { right: tap.right, total: tap.total },
       started: true,
     };
@@ -230,19 +221,15 @@ function stateOf(cardEl, card, answers, key) {
   if (w) {
     if (!w.filled) {
       return touched
-        ? { status: "started", score: null, started: true }
-        : { status: "not started", score: null, started: false };
+        ? { state: "started", score: null, started: true }
+        : { state: "not started", score: null, started: false };
     }
-    return {
-      status: `${w.filled} of ${w.total} fields written`,
-      score: null,
-      started: true,
-    };
+    return { state: `wrote ${w.filled}/${w.total}`, score: null, started: true };
   }
 
   return touched
-    ? { status: "started", score: null, started: true }
-    : { status: "not started", score: null, started: false };
+    ? { state: "started", score: null, started: true }
+    : { state: "not started", score: null, started: false };
 }
 
 /* ---------- the live state of a self-checking task -------------- */
