@@ -10,10 +10,17 @@
  * prompts. The tint is light enough to stay readable on a mono printer
  * (it renders as a pale grey) and cheap on ink.
  *
+ * The sheet opens with an overview table — one line per task, with its state
+ * and score — so a teacher can see at a glance what was attempted before
+ * reading any of it. Answers the app has already marked carry a tick or a
+ * cross, drawn in ZapfDingbats: it is one of the 14 fonts every PDF reader
+ * ships, so a real mark costs no embedded font and prints anywhere (WinAnsi
+ * has no checkmark of its own).
+ *
  * Only what the answer sheet needs is implemented: absolute-
- * positioned text lines, horizontal rules and highlight bands. When a
- * lesson carries more items than fit on one page, the sheet simply
- * grows more pages (with page numbers in the footer).
+ * positioned text lines, horizontal rules, highlight bands and those two
+ * marks. When a lesson carries more items than fit on one page, the sheet
+ * simply grows more pages (with page numbers in the footer).
  */
 
 const PAGE_W = 595; // A4 portrait, points
@@ -30,7 +37,16 @@ const HL = "1 0.93 0.6";
  *   subtitle: string,
  *   name: string,
  *   date: string,
- *   steps: Array<{heading: string, items: Array<{label: string, answer: string}>}>,
+ *   overview?: {
+ *     rows: Array<{step: number, no: string, title: string, status: string,
+ *                  total?: boolean}>,
+ *     summary: string,
+ *   },
+ *   steps: Array<{
+ *     heading: string,
+ *     score?: string,
+ *     items: Array<{label: string, answer: string, mark?: "right"|"wrong"}>,
+ *   }>,
  * }} doc
  * @returns {Blob}
  */
@@ -48,6 +64,7 @@ export function buildAnswerSheetPdf(doc) {
   openPage();
 
   const text = (x, yy, font, size, str) => {
+    if (!str) return; // an empty cell draws nothing
     ops.push(`BT /${font} ${size} Tf ${x} ${yy.toFixed(1)} Td (${escapeText(str)}) Tj ET`);
   };
   const rule = (x1, yy, x2, width = 0.5) => {
@@ -64,6 +81,19 @@ export function buildAnswerSheetPdf(doc) {
   /** Break to a fresh page unless `needed` points still fit on this one. */
   const ensure = (needed) => {
     if (y < BOTTOM + needed) openPage();
+  };
+  /** A tick or a cross, for an answer the app has already marked. */
+  const dingbat = (x, baseline, kind) => {
+    ops.push(
+      `BT /F3 9 Tf ${x.toFixed(1)} ${baseline.toFixed(1)} Td (${kind === "wrong" ? "5" : "3"}) Tj ET`,
+    );
+  };
+  /** Shorten a string with an ellipsis until it fits `maxW` points. */
+  const clip = (str, size, maxW) => {
+    if (textWidth(str, size) <= maxW) return str;
+    let out = str;
+    while (out.length > 1 && textWidth(`${out}…`, size) > maxW) out = out.slice(0, -1);
+    return `${out}…`;
   };
 
   // Header (first page only)
@@ -84,9 +114,48 @@ export function buildAnswerSheetPdf(doc) {
   rule(MARGIN, y, PAGE_W - MARGIN, 0.8);
   y -= 20;
 
+  // Overview: every task of the page with its state, so "did they do it all?"
+  // is answered before the first answer is read.
+  if (doc.overview?.rows?.length) {
+    const STATE_X = PAGE_W - MARGIN - 185;
+    const TITLE_X = MARGIN + 40;
+    text(MARGIN, y, "F2", 12, "Overview — what was done");
+    y -= 16;
+    text(MARGIN, y, "F2", 8, "TASK");
+    text(TITLE_X, y, "F2", 8, "WHAT");
+    text(STATE_X, y, "F2", 8, "STATE");
+    y -= 5;
+    rule(MARGIN, y, PAGE_W - MARGIN, 0.5);
+    y -= 12;
+
+    let shownStep = null;
+    for (const row of doc.overview.rows) {
+      ensure(26);
+      if (row.step !== shownStep) {
+        shownStep = row.step;
+        text(MARGIN, y, "F2", 9, `Step ${row.step}`);
+        y -= 12;
+      }
+      // A step's own tally is set in bold: it is the line that matters for a
+      // learner, who only works the step for their course.
+      const face = row.total ? "F2" : "F1";
+      text(MARGIN + 8, y, face, 9, row.no);
+      text(TITLE_X, y, face, 9, clip(row.title, 9, STATE_X - TITLE_X - 8));
+      text(STATE_X, y, face, 9, clip(row.status, 9, PAGE_W - MARGIN - STATE_X));
+      y -= row.total ? 15 : 12;
+    }
+
+    y -= 4;
+    rule(MARGIN, y, PAGE_W - MARGIN, 0.8);
+    y -= 14;
+    text(MARGIN, y, "F2", 10, doc.overview.summary);
+    y -= 24;
+  }
+
   for (const step of doc.steps) {
     ensure(56); // never leave a heading orphaned at the very bottom
     text(MARGIN, y, "F2", 12, step.heading);
+    if (step.score) text(PAGE_W - MARGIN - textWidth(step.score, 10), y, "F1", 10, step.score);
     y -= 16;
 
     for (const item of step.items) {
@@ -96,12 +165,18 @@ export function buildAnswerSheetPdf(doc) {
         // Label, then the learner's text on a highlighter band
         text(MARGIN, y, "F2", 10, `${item.label}:`);
         y -= 13;
-        for (const line of wrap(answer, 92)) {
+        const lines = wrap(answer, 92);
+        lines.forEach((line, li) => {
           ensure(13);
           mark(MARGIN + 12, y, line, 10);
           text(MARGIN + 12, y, "F1", 10, line);
+          // The app marked this one — the tick/cross rides the last line.
+          if (item.mark && li === lines.length - 1) {
+            const at = Math.min(MARGIN + 12 + textWidth(line, 10) + 7, PAGE_W - MARGIN - 10);
+            dingbat(at, y, item.mark);
+          }
           y -= 13;
-        }
+        });
         y -= 4;
       } else {
         // No answer yet — a labelled write-in line
@@ -194,17 +269,20 @@ function wrap(str, max) {
  * @returns {Blob}
  */
 function assemblePdf(contents) {
-  const kids = contents.map((_, k) => `${5 + k * 2} 0 R`).join(" ");
+  const kids = contents.map((_, k) => `${6 + k * 2} 0 R`).join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     `<< /Type /Pages /Kids [${kids}] /Count ${contents.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    // Its own built-in encoding, so no /Encoding: "3" is a tick, "5" a cross.
+    "<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>",
   ];
   for (const content of contents) {
     objects.push(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
-        `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objects.length + 2} 0 R >>`,
+        `/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> ` +
+        `/Contents ${objects.length + 2} 0 R >>`,
     );
     objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
   }

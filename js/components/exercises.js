@@ -3158,7 +3158,17 @@ function checkButton(wrap, onCheck) {
   btn.addEventListener("click", onCheck);
   bar.append(btn, res);
   wrap.appendChild(bar);
-  return { el: btn, result: (text) => (res.textContent = text) };
+  return {
+    el: btn,
+    result: (text) => {
+      res.textContent = text;
+      // The verdict is also left in the DOM and announced, so the answer
+      // sheet can report the score without every exercise having to know
+      // about storage. The event bubbles to the task card, which persists it.
+      bar.dataset.result = text;
+      wrap.dispatchEvent(new CustomEvent("exo:checked", { bubbles: true, detail: { text } }));
+    },
+  };
 }
 
 /* ================= Spot-Fix (find & correct N errors) ============

@@ -81,6 +81,7 @@ import {
 import { createWordMaster } from "../components/wordMaster.js";
 import { createPictureVocab } from "../components/pictureVocab.js";
 import { buildAnswerSheetPdf, downloadPdf } from "../utils/pdf.js";
+import { isNumberedTask, liveEntries, taskKeyOf, taskRows } from "./taskReport.js";
 
 /** The six fields of the Step 4 "dream profile" builder, in PDF order. */
 const PROFILE_FIELDS = ["username", "bio", "post1", "post2", "post3", "nevershare"];
@@ -677,6 +678,14 @@ function buildNamePdfCluster(view, unit, section, content) {
   return cluster;
 }
 
+/** "4 of 5 tasks · 18 of 22 right", or nothing when a step has no score. */
+function stepScore(tally) {
+  if (!tally?.tasks) return "";
+  const parts = [`${tally.started} of ${tally.tasks} tasks`];
+  if (tally.total) parts.push(`${tally.right} of ${tally.total} right`);
+  return parts.join(" · ");
+}
+
 /**
  * @param {HTMLElement} view
  * @param {object} unit
@@ -691,11 +700,18 @@ function downloadAnswerSheet(view, unit, section, content, name) {
     if (value && value.trim()) answers[el.dataset.answerKey] = value;
   }
 
-  // Only written / sentence-starter cards contribute to the PDF;
-  // text, games and self-checking exercises are done in-app.
+  /** The mounted card a task's answers belong to (see buildCard). */
+  const cardFor = (key) => view.querySelector(`[data-task-key="${key}"]`);
+
+  // One line per task: attempted or not, and how much of it was right.
+  const report = taskRows(view, content, answers);
+
+  // Every task contributes what it has: the free text from the store, and for
+  // the exercises that mark themselves, the state left on the page.
   const steps = content.steps
     .map((s) => ({
-      heading: `Step ${s.step} — ${s.subtitle}`,
+      heading: s.subtitle ? `Step ${s.step} — ${s.subtitle}` : `Step ${s.step}`,
+      score: stepScore(report.byStep.get(s.step)),
       items: s.cards.flatMap((card, i) => {
         const base = `step${s.step}-task${i + 1}`;
         if (card.type === "profile-builder") {
@@ -767,9 +783,21 @@ function downloadAnswerSheet(view, unit, section, content, name) {
               return v ? `${k + 1} → Zeile ${v}` : null;
             })
             .filter(Boolean);
-          return refs.length
-            ? [{ label: `${card.title} — Beweis-Zeilen`, answer: refs.join(" · ") }]
-            : [];
+          const picks = liveEntries(cardFor(base), card.title ?? "") ?? [];
+          return [
+            ...(refs.length
+              ? [{ label: `${card.title} — Beweis-Zeilen`, answer: refs.join(" · ") }]
+              : []),
+            ...picks.filter((entry) => entry.answer),
+          ];
+        }
+        if (card.type === "multiple-choice") {
+          // A choice card has `questions`, so without this it would fall into
+          // the written-questions branch below and print empty write-in lines.
+          // What it actually holds is the option the learner settled on.
+          return (liveEntries(cardFor(base), card.title ?? "") ?? []).filter(
+            (entry) => entry.answer,
+          );
         }
         if (
           card.type === "dispatch-game" ||
@@ -870,7 +898,11 @@ function downloadAnswerSheet(view, unit, section, content, name) {
         if (card.answer) {
           return [{ label: card.title, answer: answers[base] ?? "" }];
         }
-        return [];
+        // Everything else that marks itself — gaps, order, matching, choices.
+        // Its state lives in the card, not in the store, so it is read off the
+        // page. A task nobody touched prints nothing; the overview says so.
+        const live = liveEntries(cardFor(base), card.title ?? "");
+        return live?.some((entry) => entry.answer) ? live : [];
       }),
     }))
     .filter((s) => s.items.length);
@@ -891,6 +923,7 @@ function downloadAnswerSheet(view, unit, section, content, name) {
     subtitle: `English Explorer · Unit ${unit.number}: ${unit.label}`,
     name,
     date: new Date().toLocaleDateString("de-DE"),
+    overview: report,
     steps,
   });
 
@@ -1252,18 +1285,11 @@ function buildStepSection(step, ctx) {
   });
 
   // Task numbering skips text/game cards so writing tasks read 1, 2, 3…
+  // The answer sheet counts with the same predicate, so "Task 4" on the
+  // screen and "Task 4" on the sheet are always the same task.
   let taskNo = 0;
   const cards = step.cards.map((data, i) => {
-    if (
-      data.type !== "text" &&
-      data.type !== "game" &&
-      data.type !== "phrase-reference" &&
-      data.type !== "word-cards" &&
-      data.type !== "video" &&
-      data.type !== "image" &&
-      data.type !== "comment-view"
-    )
-      taskNo += 1;
+    if (isNumberedTask(data.type)) taskNo += 1;
     return buildCard(step, data, i, taskNo, ctx);
   });
 
@@ -1390,6 +1416,19 @@ function buildBlockChecklist(cl) {
 function buildCard(step, data, index, taskNo, ctx) {
   const card = document.createElement("article");
   card.className = `taskcard taskcard--sheet taskcard--${step.accent}`;
+
+  // The answer sheet reads the live card to report what the learner left on
+  // screen, so every card is findable by the stem its answers are keyed under.
+  const taskKey = taskKeyOf(step.step, index);
+  card.dataset.taskKey = taskKey;
+  if (isNumberedTask(data.type)) card.dataset.taskNo = String(taskNo);
+
+  // A Check button announces its verdict (see checkButton in exercises.js);
+  // storing it here means the score survives a reload, which the sheet needs
+  // because the exercises themselves reset to empty on every mount.
+  card.addEventListener("exo:checked", (event) => {
+    if (ctx) setAnswer(ctx.unitId, ctx.sectionId, `${taskKey}-check`, event.detail.text);
+  });
   if (data.type === "game") card.classList.add("taskcard--game");
   // A video card is just its player; tag it so page backgrounds can skip it.
   if (data.type === "video") card.classList.add("taskcard--video");
