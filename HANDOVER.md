@@ -1,0 +1,306 @@
+# Handover — how this project actually works
+
+`README.md` says what the site *is*. `DESIGN-SYSTEM.md` locks how it *looks*.
+`spec-addendum_1.md` holds the build-in-stages rule. This file is the third
+thing: how the project **behaves**, the conventions it follows, and the traps
+that have already cost a day each. Read it before changing a competence page,
+the answer sheet, or anything about card layout.
+
+---
+
+## 1. How it ships
+
+```
+git push origin main   →   Cloudflare Pages rebuilds   →   live
+```
+
+There is no build step, no bundler, no `node_modules`, no secrets, no
+environment variables. The repo is the site: plain ES6 modules loaded by
+`index.html`, served as files. Anything you can open with
+`python -m http.server` behaves exactly like production.
+
+That also means **a broken push is live within a minute**. Verify before you
+push (section 7).
+
+The working rhythm with Claude has been: build and verify → the teacher says
+"push" → commit and push straight to `main`. There are no branches, no PRs,
+and no CI. Commit messages explain *why*, in prose, and end with the
+`Co-Authored-By:` line.
+
+## 2. The shape of the app
+
+```
+index.html          <main id="app">, loads js/app.js
+js/app.js           registers three routes, mounts the router
+js/router.js        hash router; unknown route → the map
+js/views/
+  mapView.js        the night island, the four unit pins, Today's Plan
+  unitView.js       one unit's grid of competence cards
+  sectionView.js    a competence page — the big one (~3000 lines)
+  taskReport.js     read-only: what the answer sheet says about progress
+  taskMemory.js     gives a task card a memory across refreshes
+js/components/
+  exercises.js      ~50 exercise factories, dispatched by card type
+  journalCarousel.js  the one-card-at-a-time swipe stage
+  wordMaster.js · pictureVocab.js · checklist.js · backTab.js
+js/state/
+  answersStore.js   names, answers, Word Master scores (localStorage)
+  checklistStore.js Today's Plan ticks
+js/utils/
+  pdf.js            the answer sheet, written byte by byte — no library
+  video.js
+js/data/
+  units.js          navigation + map pin/card positions (single source of truth)
+  competences/      one module per unit × competence, plus index.js (the registry)
+```
+
+Routes, exactly three:
+
+| hash | view |
+|---|---|
+| `#/` | the map |
+| `#/unit/:unitId` | the unit's competence grid |
+| `#/unit/:unitId/:sectionId` | a competence page |
+
+## 3. The content model
+
+A competence module default-exports one object:
+
+```js
+export default {
+  title: "The -ing form",
+  deck:  { label, subtitle, accent, slides },   // optional swipe deck, shown first
+  guide: { label, subtitle, types: [...] },     // optional theory/reference block
+  steps: [ { step, subtitle, accent, layout, cards: [...] } ],
+  wordMaster: { courses: [...] },               // optional vocabulary drill
+  pictureVocab: { courses: [...] },             // optional picture deck
+};
+```
+
+**The step convention is the differentiation**, and nothing enforces it — it
+is a convention you must keep:
+
+| step | `subtitle` | who it is for |
+|---|---|---|
+| 1 | `"LE"` | the weakest group |
+| 2 | `"G-Kurs"` | the middle |
+| 3 | `"E-Kurs"` | the strongest |
+| 4 | `""` | the starred ★ challenge, for anyone who finishes |
+
+A learner works **one** step — their own course. Several parts of the code
+depend on knowing that: the answer sheet collapses the steps nobody opened and
+sums only the ones they did, because counting all three would make a finished
+sheet read as a third done.
+
+Each card is `{ type, kind, title, intro, help, ... }` and is dispatched on
+`type` by `buildCard` in `sectionView.js`; `exercises.js` exports 48 factories. Adding
+one means: a factory in `exercises.js`, a `case` in `buildCard`, CSS, and — if
+the learner can answer it — a branch in `gatherCardEntries` so it reaches the
+PDF.
+
+**Not every card is a task.** `text`, `game`, `word-cards`, `phrase-reference`,
+`video`, `image` and `comment-view` carry no answer, so they are not numbered
+on screen. The predicate lives in `taskReport.js` as `isNumberedTask()` and is
+used by **both** the renderer and the answer sheet — so "Task 4" on screen and
+"Task 4" on the sheet are always the same task. Do not inline that list again.
+
+## 4. Layout: the flowing card model
+
+This is the single most important thing to understand before touching layout.
+
+**Cards size to their own content, and the page scrolls.** Each step is a
+horizontal one-card-at-a-time carousel whose stage grows to the active card's
+height (`measure()` in `journalCarousel.js`). A card taller than the screen
+simply scrolls the page.
+
+There is no fixed card size, no shrink-to-fit and no vertical page-pager.
+`buildCoverPage`, `buildVerticalPager` and `fitUniformCards` are still in
+`sectionView.js` but are **deliberately unused** — they implement the older
+full-screen paged model. Flip them back on only if you intend to return to it,
+and know that every "fit", "scale" and "overlay coordinate" assumption comes
+back with them.
+
+Two consequences worth remembering:
+
+- **Height on iPad.** `svh` is unreliable in iPad Safari, so the real viewport
+  height is measured in JS and published as `--app-vh`; CSS reads
+  `var(--app-vh, 100svh)`. Never hard-code viewport units for a full-height box.
+- **Every card of a step is in the DOM at once**, not just the visible one. Any
+  selector you write — in code or in a test probe — must be scoped to the card
+  you mean, or you will read the wrong one.
+
+**Unit art must be scoped to its unit.** Scene backgrounds, skylines and photos
+are selected with `[data-unit="<id>"][data-section="<id>"]`, which `sectionView`
+sets on the view. Forget the `data-unit` half and Unit 1's New York photos bleed
+into Unit 2's school.
+
+## 5. What is stored, and where
+
+Everything is `localStorage`. There is no backend and no account, so **a
+learner's work lives in one browser on one device.** Clearing Safari's data, or
+moving from the iPad to a laptop, starts them empty. Nothing can be recovered;
+if the work ever has to follow a student, that is a backend, not a tweak.
+
+Keys:
+
+| key | holds |
+|---|---|
+| `explorer:name` | the learner's name, one per device |
+| `explorer:answers:<unitId>:<sectionId>` | one object with every answer on that page |
+| `explorer:wordmaster:<unitId>:<sectionId>[:course]` | `{correct, total}` |
+| `explorer:wordmaster-answers:<unitId>:<sectionId>[:course]` | what was typed, keyed by a hash of the sentence (the drill reshuffles, so never by position) |
+| `english-explorer.todays-plan` | the homepage checklist ticks |
+
+Inside a page's answer object, every key starts with the task's stem
+`step<n>-task<m>` (the card also carries it as `data-task-key`, which is how the
+answer sheet finds a card in the DOM). Beyond the per-exercise fields:
+
+- `…-check` — the verdict a Check button last printed, e.g. `"5 / 6 correct"`.
+  Only a real `n / m` is stored; some cards use the same line to nag
+  ("Tap an idea first") and that is not a verdict.
+- `…-game` — a game's running tally, e.g. `"2/3 words"`.
+
+Two ways an answer gets persisted, and you need to know which you are in:
+
+1. **The component is told.** Most exercises take `values` / `keyFor` /
+   `onChange` from `sectionView` and manage their own keys. Written tasks,
+   right/wrong, the email and essay editors all work this way.
+2. **The card is given a memory.** The self-checking exercises — gap fills,
+   event order, matching, choice cards, inline choice — keep their state in
+   their own closures and knew nothing about storage. `taskMemory.js` reads
+   their fields out of the DOM instead, so the exercises stay unaware that
+   storage exists. Two rules there:
+   - **No key depends on position.** Several of these shuffle their rows on
+     purpose (not giving the order away *is* the event-order task), so a field
+     is keyed by a hash of the text beside it.
+   - **A choice is replayed as a tap**, not written into the DOM, because
+     tapping is what the exercise understands: a wrong option disables itself,
+     the right one locks the question. So the wrong attempts come back too.
+
+   If a score was stored, Check is pressed once on restore to put the greens,
+   reds and locks back — **only** if a score was stored. A task nobody checked
+   must never be checked for them.
+
+   Not covered: the chip exercises (group sort, sentence build, tap match),
+   which hold nothing typed or picked from a list. They appear in Unit 1 only.
+
+## 6. The answer sheet (PDF)
+
+`js/utils/pdf.js` writes the PDF by hand — no library, no print dialog. It
+implements only what the sheet needs: positioned text, rules, highlight bands.
+Text is WinAnsi (CP1252), so German umlauts print; characters above U+00FF need
+an entry in `CP1252_EXTRAS` or they become `?`.
+
+**It is designed to fit one page**, and it does for every page of both units,
+whether one step was worked or all three. The rules that keep it there:
+
+- One header line: `Unit 2 · Reading · Name · Date`, tally right-aligned.
+- One row per task: number, title, score, and the learner's work beside it.
+- **Answers the app confirmed right are not printed.** The score column counts
+  them (`4/5`); the row shows what went wrong, marked `×`. This is both the
+  biggest saving and what a teacher actually scans for.
+- Unanswered questions print nothing — the state column says `not started` or
+  `wrote 2/5`.
+- Steps nobody opened collapse to one line at the foot.
+- Type sizes are four constants at the top of the file (`S_HEAD`, `S_STEP`,
+  `S_TASK`, `S_NOTE`). 7pt body is deliberate; nudge it if it prints too small.
+
+`taskReport.js` decides each row's state and score; `gatherCardEntries` in
+`sectionView.js` collects what one card holds. A score comes from the live
+check bar if there is one, otherwise from the store — so a reloaded page reports
+this session, not last week. A consequence to accept: a task checked before a
+refresh still reports that score even if its card is now empty on screen. The
+detail rows show it empty, so the two together tell the truth.
+
+## 7. How to verify before pushing
+
+The teacher reviews on **iPad Safari**, so that is the target. Headless Chrome
+is what catches the mistakes first:
+
+```bash
+cd <repo>
+python -m http.server 8099 &
+# write a probe page at the repo root, then:
+"C:/Users/home/AppData/Local/Google/Chrome/Application/chrome.exe" \
+  --headless=new --disable-gpu --hide-scrollbars --no-sandbox \
+  --run-all-compositor-stages-before-draw \
+  --user-data-dir=<a fresh dir each run> \
+  --window-size=1200,900 --virtual-time-budget=9000 \
+  --screenshot=<abs path>        # or --dump-dom
+# then: rm -f __probe.html ; pkill -f "http.server 8099" ; taskkill //F //IM chrome.exe
+```
+
+Hard-won details:
+
+- `--window-size` **needs the comma**. And headless Chrome has a ~500px minimum
+  layout width, so a 390px "iPad portrait" test is meaningless.
+- The probe pattern that works: an HTML file at the repo root that copies
+  `index.html`'s body (`<main id="app">`), sets `location.hash`, imports
+  `./js/app.js`, drives the UI, and writes its findings into a `<pre>` that
+  `--dump-dom` then returns. Importing a data module in the probe lets it fill
+  in the *correct* answers on purpose.
+- To capture a PDF instead of downloading it, monkey-patch
+  `URL.createObjectURL` before clicking, then read the blob as text and pull the
+  `(...) Tj` strings out — that is the sheet's text, readable line by line.
+- Navigating to `#/` and back re-renders a competence page from scratch. That is
+  the same code path a refresh takes, which is how the persistence work was
+  tested without reloading.
+- `getComputedStyle` during a CSS transition returns the **start** value. Use
+  `getBoundingClientRect`, or set `transition: none !important` on
+  `.jcar__holder, .jcar__stage` for clean screenshots.
+- A long Python script in a bash heredoc breaks on quoting. Write the script to
+  a file first, then run it.
+
+## 8. Traps that have already bitten
+
+**The CSS specificity trap — hit twice, cost a day each.** A state class like
+`.exo-ps__idea--on` is `(0,1,0)` and loses to `.exo-ps__idea:hover:not(:disabled)`
+`(0,3,0)`. The state simply never renders, and what you see instead is usually
+`:focus-visible`. Write state rules as **two-class** selectors
+(`.exo-ps__idea.exo-ps__idea--on`) and order them **after** the hover/disabled
+rules. Same thing bit `.exo-phrases__de--cover` against
+`.exo-phrases--reveal .exo-phrases__de`.
+
+**Never promise an interaction that does not exist.** An instruction once said
+"Tap a word to see what it means" on twenty cards where tapping did nothing.
+If the text describes an interaction, implement it or change the text.
+
+**On the old full-screen pager, iOS jumped the caret in a `<textarea>`** inside
+the transformed container; single-line `<input>` was the fix. The pager is off
+now, but if it ever comes back, so does that.
+
+**`checklistStore.js` claims it is "the ONLY use of localStorage in the app".**
+That comment is stale — `answersStore.js` is now by far the heaviest user.
+
+## 9. Where the source material lives (not in git)
+
+| | where |
+|---|---|
+| Worksheets, answer keys and audio, Units 1–2 (≈138 MB) | `Desktop\8 Klasse 26-27\LZ\` |
+| The three Lernzeitplan `.docx` (LE / GK / EK, with dates) | `Downloads\website 9 ful lernzeit\more assets\` |
+| Full-size originals behind every cropped image (≈326 MB) | `assets/_original/` — **gitignored**, this PC only |
+
+Content on the site is built from those worksheets, per level. Where the paper
+and the site disagree, the site has followed the worksheet it was built from —
+including one case where the Reading answer key's line numbers contradict its
+own text, and one where the plan promises prices the LE listening audio never
+mentions.
+
+## 10. The sibling project
+
+`../9_lernzeit_26-27` (Klasse 9) **shares this engine** — router, view
+structure, exercise components, the PDF answer sheet, the stores — but has a
+completely different visual language (a watercolour traveller's journal, versus
+this one's lit island at night). Nothing visual should be copied between them.
+When you touch shared component CSS, check it still obeys this project's
+`DESIGN-SYSTEM.md`.
+
+## 11. House style
+
+- Comments explain **why**, not what. Match the density and voice of the file
+  you are in; several of them read as prose and should stay that way.
+- The data modules carry a header comment listing what each step contains.
+  Keep it current — it is the fastest way to see a page's shape.
+- German help text (`help:`) is for the learner; English is the task language.
+- Commit messages: a short subject, then prose explaining the reasoning, then
+  `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.

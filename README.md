@@ -14,6 +14,12 @@ palette, night/glass materials, pins, buttons, shadows vs. glow, motion,
 map and typography rules, plus the master prompt for generating assets.
 CSS tokens in [css/tokens.css](css/tokens.css) mirror it 1:1.
 
+**How the project behaves is in [HANDOVER.md](HANDOVER.md)** — deployment,
+the step = course-level convention, the flowing card model, what is stored
+where, how the one-page answer sheet decides what to print, how to verify a
+change headlessly, and the traps that have already cost a day each. Read it
+before changing a competence page, the answer sheet or card layout.
+
 ## Relationship to the Klasse 9 project
 
 This project shares its **engine** with
