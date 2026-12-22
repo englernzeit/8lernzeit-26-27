@@ -349,6 +349,15 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   slides 1 and 2 as they will look (`route-example.jpg` = the route sheet
   with a pen route drawn on). Pictures in `assets/images/unit3/week2/` (the
   LE sheet has its own Yosemite picture: `tip-yo-bear.jpg`).
+- **Week 3 follows its worksheets too** (`Woche3_Mediation_*.pdf`):
+  worksheet 1 = Step 1 (Thomas's four situations on two cards, with the
+  sheet's "Good helpers" rules on top; then "Help Thomas to speak"),
+  worksheet 2 = Step 2 (the German blog; then tips in English), worksheet 4
+  = the info card, its own card at the start of Step 3 and also opened
+  beside the tasks, worksheet 3 = the rest of Step 3 (a tip for each
+  Becker, a safety tip, Thomas in German). The Message (the Beckers at the
+  Golden Gate) and the Example (slide 3 started) are ours. Pictures in
+  `assets/images/unit3/week3/`; the faces are week 1's.
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
   German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
 - **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
@@ -377,6 +386,21 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   (`short`, `track` = the new words light up and are counted, `phrase` =
   "so you should" counted) and `find` (five rows or fewer stand in one
   column; spaces and hyphens do not count).
+  Week 3 added `say` (a picture, what someone says, and the learner's
+  version in the other language: tap one of three on Start; written on G/E,
+  where German answers count by words and the teacher reads them, while
+  English requests are checked loosely by key words), `blog` (tap sentences
+  with two pens, "Useful" and "Not needed", at most two crossed out; Start
+  has only the cross-out pen) and `info` (the info card: picture, "good
+  for" each Becker, prices, safety, words). Extended: `slides` (`kind:
+  "city"` = the white city slide; one slide alone stands beside the
+  notes), `write` (`questions` with `src` = a face beside each question;
+  `lang` on the boxes), `gaps` (`faces` = round faces in rows mode). A task
+  can carry `rules` (a tinted box over the task, as the sheet's "Good
+  helpers") and `note`/`noteDe` (one line under the intro). `showText` can
+  name any card by id, and that card's `toolName` makes the button "Show
+  the blog" or "Show the info card". A task that reports words and no
+  score is stamped WRITTEN and counts as written work in the PDF.
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
 - **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
@@ -384,7 +408,9 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   own map is the teacher's map page for the level, cut from the worksheets
   into `assets/pdf/unit3/week1-map-{start,g,e}.pdf` ("Download your map");
   week 2's route map likewise into `week2-route-{start,g,e}.pdf` ("Download
-  your route map"). A week names its sheets in `lesson.map`.
+  your route map"). A week names its sheets in `lesson.map`, or in
+  `lesson.sheet` when the download is not a map: week 3's is the info card
+  (`week3-info-{start,g,e}.pdf`, `icon: "paper"`).
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -396,6 +422,6 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Weeks 1 (Reading) and 2 (Vocabulary) are built from the teacher's
-worksheets. While the unit is locked, nothing links to their pictures and
+Weeks 1 (Reading), 2 (Vocabulary) and 3 (Mediation) are built from the
+teacher's worksheets. While the unit is locked, nothing links to their pictures and
 PDFs for students, but the files are on the public site.

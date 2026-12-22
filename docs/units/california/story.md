@@ -1,6 +1,6 @@
 # Unit 3 story plan: A travel guide for the Beckers
 
-Draft of 22 Dec 2026, from the teacher's notes and the worksheets of weeks 1 and 2 ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`, `Woche2_Vocabulary_LE|GKurs|EKurs.pdf`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
+Draft of 22 Dec 2026, from the teacher's notes and the worksheets of weeks 1 to 3 ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`, `Woche2_Vocabulary_LE|GKurs|EKurs.pdf`, `Woche3_Mediation_LE|GKurs|EKurs.pdf`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
 
 ## The premise
 
@@ -37,7 +37,7 @@ Each week opens with a short message from the Beckers that asks for the next pie
 |---|---|---|---|
 | 1 | Reading | "Please make a travel guide for us!" (the comic) | The map sheet: ten places, the ocean and the three neighbour states named; coast blue, forest green, mountains brown, desert yellow (the model for slide 1) |
 | 2 | Vocabulary | "Where should we go next?" (the Beckers at a signpost) | Slide 1: the route map with San Francisco and three places, the route and the agency's name (and logo, slogan from G-Kurs); slide 2: five useful facts |
-| 3 | Mediation | Thomas sends German information about San Francisco | Slide 3: San Francisco, in English, with advice |
+| 3 | Mediation | "Thomas needs your help" (the Beckers at the Golden Gate, full of questions) | Slide 3: San Francisco, a photo and its source, a tip for each Becker and one safety tip |
 | 4 | Charts | "How do we spend $6,000?" | Slide 7: the budget as a chart with a description (sample prices given) |
 | 5 | Grammar (passive) | "What is special about the places?" | Slide 4: place 2, with a fact in the passive, and one about San Francisco |
 | 6 | Listening | Travel tips on the class speaker | Slide 5: place 3 |
@@ -63,6 +63,10 @@ Still to make: a frame after the finale, the family in California with your guid
 ## Week 2: words for the trip
 
 Four worksheets. Sixteen words in four groups (nature, city, trip, safety; LE has twelve): *coast, desert, entrance fee, ferry, fog, forest, hill, lifeguard, luggage, rental car, route, street art, sun cream, view, waterfall, wild animal*. Bruno, back home, knows California: his travel tips for the ten places give the drive time from San Francisco (Monterey 2 hours, Lake Tahoe 3 ½, Yosemite 4, Santa Barbara 5, Los Angeles and Redwood 6, San Diego, Joshua Tree and Death Valley 8). Then the student opens the agency: a name (Golden Bear Travel is the sheet's example; G and E add a slogan, "We find your best view!"), three places with a reason, five facts, and the route drawn on the route map.
+
+## Week 3: Thomas needs your help
+
+Four worksheets. Thomas speaks very little English, so the student goes between the languages, following the sheet's rules for good helpers: say only the important things, use easy words, don't translate word for word. Thomas is on the phone in four places: on the cable car, at the car park, at the ferry to Alcatraz and at Pier 39. The student tells him in German what people say, then asks three things for him in English (what a ride costs, that they are four, where to take good photos; E adds "my camera is still in the cable car"). Then comes a German travel blog, *Reiseblog: Drei Tage in San Francisco*. Its useful tips (cable car $12, walk over the Golden Gate Bridge for free, a jacket against the fog, the sea lions at Pier 39, street art and burritos in the Mission District, no bags in the car) are marked, and the two sentences the Beckers don't need are crossed out: the sister who sang the whole time and the hotel's fat dog Elvis. The info card "San Francisco" adds what is good for each Becker, the prices (Alcatraz with ferry $47.95) and how to stay safe. The result is slide 3: a photo of San Francisco with its source, a tip for each Becker and one safety tip.
 
 ## The finale: the Travel Fair
 

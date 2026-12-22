@@ -9,6 +9,7 @@
  * task.box   = true → the right words (+ task.extra distractors) as chips:
  *              tap a chip to fill the gap you are on (or the next empty one),
  *              tap a filled gap to empty it. No keyboard needed.
+ * task.faces = true → the row pictures are faces (week 3: the Beckers ask)
  * task.pick  = true → each gap shows its words as two small keys, the
  *              first in the data is right ({hill|lifeguard}): "circle the
  *              right word". The keys are shuffled.
@@ -23,7 +24,7 @@ const GAP = /\{([^}]+)\}/g;
 
 export function createGaps(task, ctx) {
   const state = ctx.state ?? { g: {}, checked: false };
-  const wrap = el(`div.kit-gaps${task.rows ? ".kit-gaps--rows" : ""}${task.pick ? ".kit-gaps--pick" : ""}`);
+  const wrap = el(`div.kit-gaps${task.rows ? ".kit-gaps--rows" : ""}${task.pick ? ".kit-gaps--pick" : ""}${task.faces ? ".kit-gaps--faces" : ""}`);
   // one "line" per sentence (text) or per place (rows)
   const lines = task.rows ? task.rows.map((r) => r.text) : task.text.split("\n");
   const source = lines.join("\n");

@@ -601,6 +601,19 @@
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 12px 28px -12px rgba(3, 8, 16, 0.9);
 }
 
+/* one wide picture (week 3): it takes the height that is left and stays whole */
+.scene__pics:has(> .scene__pic:only-child) {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.scene__pic:only-child {
+  width: auto;
+  max-width: 100%;
+}
+
 .scene__phrase {
   font-family: var(--display);
   font-weight: 600;
@@ -1107,6 +1120,111 @@
 }
 
 /* --- Portrait iPad (768 × 1024) ---------------------------------------- */
+
+/* The sheet's rule box ("Good helpers") and a one-line tip, under the instruction */
+.lcard__rules {
+  margin-top: 10px;
+  padding: 6px 14px 8px;
+  border-radius: 10px;
+  background: rgba(245, 207, 138, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(245, 207, 138, 0.22);
+}
+
+.lcard__rules-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text);
+}
+
+.lcard__rules-h {
+  font-family: var(--hand);
+  font-size: 21px;
+  color: var(--lamp);
+}
+
+.lcard__rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lcard__rule .ex__ring {
+  width: 16px;
+  height: 16px;
+}
+
+.lcard__rules-de {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.lcard__note {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-2);
+}
+
+.lcard__note-de {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+/* One slide (week 3): the slide beside its notes */
+.ex--slides.ex--one {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 32px;
+  align-items: center;
+}
+
+.ex--slides.ex--one .kit-slides {
+  height: 100%;
+}
+
+/* the slide is as wide as its column, its name right under it */
+.ex--slides.ex--one .kit-slides__fig {
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+
+.ex--slides.ex--one .kit-slides__box {
+  aspect-ratio: 16 / 9;
+}
+
+.ex--slides.ex--one .ex__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ex--slides.ex--one .ex__notes {
+  margin: 0 0 8px;
+}
+
+/* The info card: a card to read */
+.lcard--info .lcard__body {
+  overflow-y: auto;
+}
+
+/* beside a task: the info card and the blog scroll inside the pane */
+.lcard__pane--info,
+.lcard__pane--blog {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lcard__pane--info .kit-info {
+  padding: 16px;
+}
 
 @media (orientation: portrait) {
   .lhead {

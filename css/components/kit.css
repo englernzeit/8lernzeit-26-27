@@ -2147,6 +2147,546 @@
   color: rgba(20, 36, 59, 0.35);
 }
 
+/* --- say: pass on what is said (week 3: Thomas hardly speaks English) --- */
+
+.kit-say {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kit-say__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: start;
+  padding-right: 32px; /* room for the mark after Check */
+}
+
+.kit-say__img {
+  width: 168px;
+  aspect-ratio: 700 / 508;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+}
+
+.kit-say__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kit-say__place {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.kit-say__quote {
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--text-bright);
+}
+
+.kit-say__opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kit-say .kit-write__paper {
+  flex: none;
+  min-height: 0;
+  margin-top: 2px;
+}
+
+/* two lines to write on, 28 px apart */
+.kit-say__area {
+  height: 68px;
+  padding: 6px 16px;
+  font-size: 16px;
+  line-height: 28px;
+  background-image: linear-gradient(transparent 27px, rgba(185, 201, 218, 0.1) 27px, rgba(185, 201, 218, 0.1) 28px, transparent 28px);
+  background-size: 100% 28px;
+  background-position: 0 6px;
+}
+
+.kit-say__area[rows="1"] {
+  height: 48px;
+  padding: 8px 16px;
+  line-height: 32px;
+  background-image: none;
+}
+
+.kit-say__row > .kit-mark {
+  position: absolute;
+  top: 2px;
+  right: 0;
+}
+
+/* no pictures (what Thomas wants to say): his words, then yours */
+.kit-say--plain .kit-say__row {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kit-say--plain .kit-say__body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  column-gap: 20px;
+  align-items: center;
+}
+
+.kit-say--plain .kit-say__row > .kit-mark {
+  top: 14px;
+}
+
+.kit-say .kit-count {
+  margin-top: -4px;
+}
+
+/* --- blog: cross out what the Beckers don't need, mark the tips -------- */
+
+.kit-blog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.kit-blog__top {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.kit-blog__pics {
+  display: flex;
+  gap: 10px;
+}
+
+.kit-blog__pic {
+  width: var(--blog-pic, 104px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+}
+
+.kit-blog__pens {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.kit-blog__pen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kit-blog__swatch {
+  width: 26px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.kit-blog__pen--tip .kit-blog__swatch {
+  background: rgba(245, 207, 138, 0.6);
+}
+
+.kit-blog__pen--out .kit-blog__swatch {
+  background: linear-gradient(transparent 6px, var(--wrong) 6px, var(--wrong) 8px, transparent 8px);
+}
+
+.kit-blog__post {
+  padding: 14px 20px 16px;
+  border-radius: 14px;
+  background: var(--sink);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 8px rgba(3, 8, 16, 0.4);
+}
+
+.kit-blog__title {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 26px;
+  color: var(--text-bright);
+}
+
+.kit-blog__text {
+  font-size: 16px;
+  line-height: 30px;
+  color: var(--text);
+}
+
+.kit-blog__s {
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.kit-blog__s[role="button"] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .kit-blog__s[role="button"]:hover {
+    background: rgba(var(--accent-rgb), 0.1);
+  }
+}
+
+.kit-blog__s:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the highlighter: warm, as the lights of the towns */
+.kit-blog__s.is-tip,
+.kit-blog__s.is-tip:hover {
+  background: rgba(245, 207, 138, 0.24);
+  color: var(--text-bright);
+  box-shadow: inset 0 -2px 0 rgba(245, 207, 138, 0.7);
+}
+
+.kit-blog__s.is-out {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--wrong);
+  text-decoration-thickness: 2px;
+}
+
+.kit-blog__s > .kit-mark {
+  margin-left: 4px;
+  vertical-align: -4px;
+}
+
+/* beside a task: only to read */
+.kit-blog--shown {
+  padding: 16px;
+}
+
+.kit-blog--shown .kit-blog__pics {
+  width: 100%;
+}
+
+.kit-blog--shown .kit-blog__pic {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.kit-blog--shown .kit-blog__post {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.kit-blog--shown .kit-blog__text {
+  font-size: 15px;
+  line-height: 25px;
+}
+
+/* --- info: a place's info card (week 3: San Francisco) ----------------- */
+
+.kit-info {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit-info__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* upright (portrait): the city across the top, the Beckers and the boxes below */
+@container (min-width: 560px) {
+  .kit-info__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 20px;
+  }
+
+  .kit-info__city {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .kit-info__city .kit-info__intro {
+    margin-top: 0;
+  }
+}
+
+/* wide (landscape): three columns */
+@container (min-width: 760px) {
+  .kit-info__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 24px;
+  }
+
+  .kit-info__city {
+    grid-column: auto;
+    display: block;
+  }
+
+  .kit-info__city .kit-info__intro {
+    margin-top: 10px;
+  }
+}
+
+.kit-info__pic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 660;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 12px 28px -12px rgba(3, 8, 16, 0.9);
+}
+
+.kit-info__intro {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text);
+}
+
+.kit-info__good {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-info__who {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+
+.kit-info__face {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4);
+}
+
+.kit-info__name {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.kit-info__text {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--text);
+}
+
+.kit-info__boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit-info__box {
+  padding: 10px 14px 12px;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.06);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.kit-info__h {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--lamp);
+}
+
+.kit-info__de {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.kit-info__list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-info__list li + li {
+  margin-top: 4px;
+}
+
+.kit-info__words {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+.kit-info__words-h {
+  font-weight: 600;
+}
+
+.kit-info__note {
+  margin-top: -8px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-3);
+}
+
+/* --- answers with the face of who asks --------------------------------- */
+
+.kit-answers__item--face {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+
+.kit-answers__face {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4);
+}
+
+.kit-answers__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kit-answers__item--face .kit-answers__q {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+/* where there is room: face, question, answer in one row */
+.kit-answers:has(.kit-answers__item--face) {
+  container-type: inline-size;
+}
+
+@container (min-width: 600px) {
+  .kit-answers__item--face {
+    grid-template-columns: 48px minmax(0, 0.7fr) minmax(0, 1.5fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+
+  .kit-answers__item--face .kit-answers__main {
+    display: contents;
+  }
+}
+
+/* gaps beside faces: the Beckers ask, you answer */
+.kit-gaps--faces .kit-tip {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.kit-gaps--faces .kit-tip__img {
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4);
+}
+
+/* --- slides: one slide (week 3), and the slide of a place --------------- */
+
+.kit-slides--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kit-slide--city {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+}
+
+.kit-slide__pic {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kit-slide--city .kit-slide__photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  box-shadow: none;
+}
+
+/* where the photo is from: small, on the photo, as on a real slide */
+.kit-slide__source {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1cqw 2cqw;
+  font-size: 1.9cqw;
+  line-height: 1.3;
+  color: #ffffff;
+  background: rgba(20, 36, 59, 0.6);
+}
+
+.kit-slide__side {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  min-width: 0;
+  padding: 4cqw 4cqw 3cqw;
+}
+
+.kit-slide--city .kit-slide__title {
+  margin-bottom: 0;
+}
+
+.kit-slide__tips {
+  gap: 1.6cqw;
+  font-size: 2.5cqw;
+  list-style: disc;
+}
+
+.kit-slide__safety {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5cqw;
+  margin-top: auto;
+  font-size: 2.5cqw;
+  font-weight: 600;
+  color: #b3412f;
+}
+
+.kit-slide__blank {
+  flex: 1;
+  height: 1.2em;
+  border-bottom: 1.5px dashed rgba(20, 36, 59, 0.3);
+}
+
 /* --- Portrait ----------------------------------------------------------- */
 
 @media (orientation: portrait) {

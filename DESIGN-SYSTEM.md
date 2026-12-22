@@ -286,6 +286,14 @@ help, example); "Show the text" opens the reading text beside a task.
   the one lit name on the page; in Bruno's tips the two choices for a gap
   are small keys inside the line (LE), the words a box of chips (G), typing
   for E. The route on the map is a line of light with numbered rings.
+- Week 3 additions: in the blog, a useful tip is a warm highlighter stroke
+  and a crossed-out sentence a red line, as a pen on paper; the sheet's
+  "Good helpers" rules sit in one warm tinted box over the task, in the
+  hand font. The info card reads in three columns on a wide card, two on
+  the iPad in portrait and one in a side pane. The city slide is white like
+  slides 1 and 2, the photo on the left with its source, the tips on the
+  right and the safety tip in red. Faces beside the Beckers' questions are
+  week 1's portraits, round.
 
 Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
 widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),

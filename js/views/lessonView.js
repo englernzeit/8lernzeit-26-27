@@ -7,7 +7,8 @@
  *   Message  the Beckers: cards of three kinds, in the week's order —
  *            comic, family, scene (pictures + the week's job in one line)
  *   Example  what the result looks like: a started map (map-pins) or the
- *            started slides (slides), and the sheet to download
+ *            started slides (slides), and the sheet to download (the map,
+ *            or week 3's info card: lesson.sheet)
  *   Step 1–3 the three steps, each with Help (hint → more help → example)
  *   Done     "Done when" — three ticks about your own work — and the PDF
  *   Can do   an extra after Done, not counted
@@ -111,13 +112,18 @@ function buildLesson(root, lesson, level) {
   const labelOf = (slot) => SLOTS.find((s) => s.id === slot)?.label ?? (slot === "cando" ? "Can do" : slot);
   const german = level === "start" ? "shown" : level === "g" ? "tap" : "none";
   const arcBase = lesson.stamp ?? lesson.title.toUpperCase();
-  // the reading text: a clipping ("text") or pictures + messages ("story")
-  const isReading = (c) => c.type === "text" || c.type === "story";
+  // the reading text: a clipping ("text"), pictures + messages ("story")
+  // or an info card ("info"); cards to read, not tasks
+  const isReading = (c) => c.type === "text" || c.type === "story" || c.type === "info";
   const textCard = L.steps.flat().find(isReading);
-  // the student's own map sheet for this level (the teacher's PDF page)
+  // "Show the text" opens the week's text, or the card it names (showText: id)
+  const textFor = (task) => (typeof task.showText === "string" ? L.steps.flat().find((c) => c.id === task.showText) : textCard);
+  // the student's own sheet for this level (the teacher's PDF page): the map,
+  // or (week 3) the info card
+  const SHEET = lesson.sheet ?? lesson.map;
   const sheetLink = (label) => el("a.lbtn.key.ex__sheet", {
-    href: lesson.map.sheets[level], download: lesson.map.file ?? "map.pdf",
-    html: `${MAPSHEET}<span>${label}</span>`,
+    href: SHEET.sheets[level], download: SHEET.file ?? "map.pdf",
+    html: `${SHEET.icon === "paper" ? PAPER : MAPSHEET}<span>${label}</span>`,
   });
 
   const view = el(`div.lesson.lesson--u${unitInfo?.number ?? 0}`, { "data-level": level });
@@ -169,6 +175,18 @@ function buildLesson(root, lesson, level) {
       }
       h.append(intro);
     }
+    // the sheet's rule box ("Good helpers ✓ … ✓ …") and its one-line tips
+    if (task.rules) {
+      const R = task.rules;
+      h.append(el("div.lcard__rules", {},
+        el("p.lcard__rules-line", {}, el("span.lcard__rules-h", { text: R.title }),
+          R.items.map((t) => el("span.lcard__rule", {}, el("span.ex__ring", { html: RING }), t))),
+        R.de && german === "shown" ? el("p.lcard__rules-de", { lang: "de", text: R.de }) : null));
+    }
+    if (task.note) {
+      h.append(el("p.lcard__note", {}, task.note,
+        task.noteDe && german === "shown" ? el("span.lcard__note-de", { lang: "de", text: task.noteDe }) : null));
+    }
     return h;
   }
 
@@ -209,21 +227,24 @@ function buildLesson(root, lesson, level) {
   }
 
   /** "Show the text": the article opens beside the task (above it on portrait). */
-  function textTool(main) {
-    const label = el("span", { text: "Show the text" });
+  function textTool(main, card) {
+    const what = card.toolName ?? "text";
+    const label = el("span", { text: `Show the ${what}` });
     const btn = el("button.lcard__tool", { type: "button", "aria-expanded": "false", html: PAPER });
     btn.append(label);
     let pane = null;
     btn.addEventListener("click", () => {
       if (!pane) {
-        pane = el("div.lclip.lcard__pane", { role: "region", "aria-label": textCard.text?.headline ?? textCard.story.title }, KIT[textCard.type](textCard));
+        pane = el(`div.lclip.lcard__pane.lcard__pane--${card.type}`, { role: "region", "aria-label": card.text?.headline ?? card.story?.title ?? card.title });
         main.append(pane);
       }
       const open = !main.classList.contains("is-text-open");
+      // drawn fresh each time: a task shown here (the blog) shows the marks as they are now
+      if (open) pane.replaceChildren(KIT[card.type](card, { state: records[card.id]?.state ?? null }));
       main.classList.toggle("is-text-open", open);
       pane.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
-      label.textContent = open ? "Hide the text" : "Show the text";
+      label.textContent = open ? `Hide the ${what}` : `Show the ${what}`;
     });
     return btn;
   }
@@ -246,7 +267,9 @@ function buildLesson(root, lesson, level) {
     next.addEventListener("click", () => go(pos + 1));
     const card = { slot, node, kind, task, back, next };
     if (kind === "task") {
-      card.stamp = stamp(`${arcBase} · ${task.type === "write" ? "WRITTEN" : task.open ? "CHOSEN" : "CHECKED"} ·`);
+      // written and not checked (writing, open mediation): WRITTEN and the words
+      const written = task.type === "write" || (task.type === "say" && !task.rows.some((r) => r.options || r.keys));
+      card.stamp = stamp(`${arcBase} · ${written ? "WRITTEN" : task.open ? "CHOSEN" : "CHECKED"} ·`);
       node.append(card.stamp);
       // after the widget has checked: remember this score and stamp again
       node.addEventListener("click", (e) => {
@@ -275,7 +298,8 @@ function buildLesson(root, lesson, level) {
     }
     const main = el("div.lcard__main", {}, h, body);
     const tools = [];
-    if ((task.withLine || task.withMessage || task.showText) && textCard) tools.push(textTool(main));
+    const text = (task.withLine || task.withMessage || task.showText) && textFor(task);
+    if (text) tools.push(textTool(main, text));
     if (task.help?.length) tools.push(helpTool(task, node));
     if (tools.length) {
       h.classList.add("has-tool");
@@ -321,14 +345,17 @@ function buildLesson(root, lesson, level) {
     const sheetIntro = x.sheetIntro ?? (german === "shown" ? "Your map: / Deine Karte:" : "Your own map:");
     const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: sheetIntro }), sheetLink(x.sheet ?? "Download your map"));
     const model = x.type === "slides" ? KIT.slides(x) : KIT["map-pins"](x, { state: null, update() {} });
-    showCard("example", x, el(`div.lcard__body.ex.ex--${x.type}`, {}, model, side));
+    const one = x.type === "slides" && x.slides.length === 1 ? ".ex--one" : "";
+    showCard("example", x, el(`div.lcard__body.ex.ex--${x.type}${one}`, {}, model, side));
   }
 
   // Steps 1–3: a text card shows, every other card is a task
   L.steps.forEach((step, i) => {
     const slot = `step${i + 1}`;
     for (const c of step) {
-      if (isReading(c)) {
+      if (c.type === "info") {
+        showCard(slot, c, el("div.lcard__body", {}, KIT.info(c)), ".lcard--info");
+      } else if (isReading(c)) {
         showCard(slot, c, el("div.lclip", {}, KIT[c.type](c)), ".lcard--input");
       } else {
         taskCard(slot, c);
@@ -474,7 +501,7 @@ function buildLesson(root, lesson, level) {
       if (!done) continue;
       const big = c.stamp.querySelector(".lstamp__big");
       const small = c.stamp.querySelector(".lstamp__small");
-      if (c.task.type === "write") {
+      if (res.words != null && res.total == null) {
         big.textContent = String(res.words ?? 0);
         big.setAttribute("y", "70");
         small.textContent = "words";
@@ -561,7 +588,8 @@ function buildLesson(root, lesson, level) {
         const slot = tasks.find((x) => x.id === t.id)?.slot;
         return {
           heading: `${labelOf(slot)} · ${t.title}`,
-          write: t.type === "write",
+          // written work: a writing task, or one that reports words and no score (open mediation)
+          write: t.type === "write" || (r.result?.words != null && r.result?.total == null),
           open: !!t.open,
           min: t.min,
           words: r.result?.words ?? 0,

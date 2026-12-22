@@ -16,6 +16,8 @@
  *                  when the text uses them; done needs `min` of them
  *   task.phrase  = { text: "so you should", min: 2 }   a phrase to use
  *                  `min` times (in different boxes)
+ *   item.src     = a face beside the question (who asks: the Beckers)
+ * task.lang      = "de" when the answer is German (Thomas can't read English)
  */
 
 import { el, countWords, wordsIn } from "./util.js";
@@ -102,7 +104,7 @@ function createAnswers(task, ctx) {
 
   const areas = task.questions.map((item, i) => {
     const area = el("textarea.kit-write__area.kit-answers__area", {
-      rows: task.short ? "1" : "2", spellcheck: "true", autocapitalize: "sentences",
+      rows: task.short ? "1" : "2", spellcheck: "true", autocapitalize: "sentences", lang: task.lang ?? null,
       placeholder: item.hint ?? "Write a full sentence …", "aria-label": item.q || item.hint || `line ${i + 1}`,
     });
     area.value = state.a[i] ?? "";
@@ -110,7 +112,11 @@ function createAnswers(task, ctx) {
       state.a[i] = area.value;
       push();
     });
-    wrap.append(el("label.kit-answers__item", {}, item.q ? el("span.kit-answers__q", { text: item.q }) : null, el("span.kit-write__paper", {}, area)));
+    const q = item.q ? el("span.kit-answers__q", { text: item.q }) : null;
+    const paper = el("span.kit-write__paper", {}, area);
+    wrap.append(item.src
+      ? el("label.kit-answers__item.kit-answers__item--face", {}, el("img.kit-answers__face", { src: item.src, alt: "", decoding: "async" }), el("span.kit-answers__main", {}, q, paper))
+      : el("label.kit-answers__item", {}, q, paper));
     return area;
   });
   wrap.append(counter);
