@@ -5,6 +5,7 @@
  * task.text = {
  *   masthead, date, headline, standfirst?,
  *   lines: ["One printed line, [hard word|German gloss] inside.", "" = paragraph gap],
+ *          (**Name** sets a name in bold)
  *   numbers: true          // line numbers in the margin (every line)
  * }
  * Lines are pre-broken in the data so "line 7" is the same on every screen.
@@ -13,6 +14,7 @@
 import { el, say } from "./util.js";
 
 const GLOSS = /\[([^|\]]+)\|([^\]]+)\]/g;
+const INLINE = /\*\*([^*]+)\*\*|\[([^|\]]+)\|([^\]]+)\]/g;
 
 export function createText(task) {
   const t = task.text;
@@ -43,19 +45,26 @@ export function createText(task) {
   return clip;
 }
 
-/** A line with tappable glosses: tap shows the German above the word and reads it aloud. */
-function renderLine(line) {
+/**
+ * A line with tappable glosses ([word|German]) and bold names (**San Diego**).
+ * Tap a gloss: the German shows above the word and the word is read aloud.
+ */
+export function renderLine(line) {
   const span = el("span.kit-text__words");
   let last = 0;
-  for (const m of line.matchAll(GLOSS)) {
+  for (const m of line.matchAll(INLINE)) {
     span.append(line.slice(last, m.index));
-    const word = el("button.kit-gloss", { type: "button", "aria-label": `${m[1]} — ${m[2]}` },
-      m[1], el("span.kit-gloss__de", { text: m[2], "aria-hidden": "true" }));
-    word.addEventListener("click", () => {
-      const open = word.classList.toggle("is-open");
-      if (open) say(m[1], 0.85);
-    });
-    span.append(word);
+    if (m[1] != null) {
+      span.append(el("strong.kit-text__name", { text: m[1] }));
+    } else {
+      const word = el("button.kit-gloss", { type: "button", "aria-label": `${m[2]} — ${m[3]}` },
+        m[2], el("span.kit-gloss__de", { text: m[3], "aria-hidden": "true" }));
+      word.addEventListener("click", () => {
+        const open = word.classList.toggle("is-open");
+        if (open) say(m[2], 0.85);
+      });
+      span.append(word);
+    }
     last = m.index + m[0].length;
   }
   span.append(line.slice(last));
@@ -64,5 +73,5 @@ function renderLine(line) {
 
 /** Plain text of a line (for answers that quote the text). */
 export function plainLine(line) {
-  return line.replace(GLOSS, "$1");
+  return line.replace(GLOSS, "$1").replace(/\*\*/g, "");
 }

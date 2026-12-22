@@ -1,43 +1,95 @@
 /**
- * Unit 3 · Week 1 · Reading — "Ten places, one map".
- * The first week of the Beckers' travel guide (docs/units/california/story.md).
+ * Unit 3 · Week 1 · Reading — "The shark who saw California".
+ * The teacher's worksheets, page for page ("Instructions Unit 3/
+ * Woche1_Reading_LE|GKurs|EKurs.pdf"; texts and tasks as printed there):
  *
- *   Message  the Beckers write to your new travel agency; meet the family
+ *   Message  worksheet 1: the comic, the four Beckers, your job
  *   Example  a map that is started: what yours will look like
- *   Step 1   read about the ten places (+ one reading task per level)
- *   Step 2   put the ten places on the map
- *   Step 3   sort the places into the four zones, then colour your map
+ *   Step 1   worksheet 2: the story of Bruno + worksheet 3, task 1
+ *   Step 2   worksheet 3, tasks 2–4
+ *   Step 3   worksheet 4: my map of California (names, ocean, states),
+ *            then the student's own map sheet: write the names, colour it
  *   Done     Done when (three ticks), what is still open, the PDF
- *   Can do   plan a first road trip (extra, not counted)
  *
- * The result of the week is the student's own PDF map (Example card →
- * "Download the empty map"): the template for slide 1.
- * Every level labels all ten places — the map is the same for everyone.
+ * The result of the week is the student's own map: the teacher's map page
+ * for the level (assets/pdf/unit3/week1-map-*.pdf), the template for slide 1.
  */
 
-/* ---------- shared: the family, the places, the zones ---------- */
+const IMG = "assets/images/unit3/week1/";
+const img = (name, alt) => ({ src: `${IMG}${name}.jpg`, alt });
 
-// The four Beckers (story.md). `q` is the question they will ask in week 9.
-const FAMILY = {
+/* ---------- shared: the pictures, the places, the map ---------- */
+
+// The six panels of the comic; the bubbles (in the pictures) differ per level
+const COMIC_SCENES = [
+  "At home in Germany, Lena on the sofa, Ben with burgers",
+  "Thomas at the laptop, Anna with the money book",
+  "The four Beckers cheer",
+  "The Beckers in San Francisco with a map",
+  "The Beckers walk to the California Travel Agency",
+  "The Beckers at the travel agency",
+];
+const BUBBLES = {
   start: [
-    { name: "Anna", age: 43, who: "Mum. She plans the money.", whoDe: "Mama. Sie plant das Geld.", q: "How much does it cost? Is it safe there?" },
-    { name: "Thomas", age: 45, who: "Dad. He loves nature and photos. He speaks very little English.", whoDe: "Papa. Er liebt Natur und Fotos. Er spricht kaum Englisch.", q: "Where can I take good photos?" },
-    { name: "Lena", age: 15, who: "She loves big cities, street art and music. She hates long car trips.", whoDe: "Sie liebt Großstädte, Street-Art und Musik. Lange Autofahrten mag sie nicht.", q: "How long are we in the car?" },
-    { name: "Ben", age: 12, who: "He loves animals, films and adventures. He is always hungry.", whoDe: "Er liebt Tiere, Filme und Abenteuer. Er hat immer Hunger.", q: "What can we eat there?" },
+    "I want sun! — I want burgers!",
+    "Kalifornien! — We have $6,000.",
+    "California! — Let’s go!",
+    "It is so big! — Where do we go?",
+    "Look! A travel agency!",
+    "Hello! Can you help us? — We need a travel guide!",
   ],
   g: [
-    { name: "Anna", age: 43, who: "Mum. She looks after the money and wants everyone to be safe.", q: "How much does it cost? Is it safe there?" },
-    { name: "Thomas", age: 45, who: "Dad. He loves nature and taking photos, but he speaks very little English.", q: "Where can I take good photos?" },
-    { name: "Lena", age: 15, who: "Big cities, street art, good food and music. Long car trips? No, thanks.", q: "How long are we in the car?" },
-    { name: "Ben", age: 12, who: "Animals, films and adventures, and he is always hungry.", q: "What can we eat there?" },
+    "Rain again! I want sun and a big city. — And I want bears and burgers!",
+    "Kalifornien! Fantastisch! — We have $6,000 for 14 days.",
+    "Let’s go to California! — OK, let’s go!",
+    "California is so big! Where do we start? — I don’t like long drives!",
+    "Look! A travel agency!",
+    "Hello! We are the Beckers. Can you help us? — Please make a travel guide for us!",
   ],
   e: [
-    { name: "Anna", age: 43, who: "Mum, in charge of the budget and of everyone's safety.", q: "How much does it cost? Is it safe there?" },
-    { name: "Thomas", age: 45, who: "Dad, a keen nature photographer who hardly speaks any English.", q: "Where can I take good photos?" },
-    { name: "Lena", age: 15, who: "Into big cities, street art, food and music; bored after an hour in the car.", q: "How long are we in the car?" },
-    { name: "Ben", age: 12, who: "Mad about animals, films and adventure, and permanently hungry.", q: "What can we eat there?" },
+    "Rain again! I need sun, music and a really big city. — And I need sharks, bears and burgers!",
+    "Kalifornien! Fantastisch! — We have $6,000 for 14 days. Is that enough for four people?",
+    "Who wants to go to California? — All right, let’s do it!",
+    "California is bigger than Germany! Where should we start? — I’m not going to sit in a car all day!",
+    "Look over there! They can plan our trip!",
+    "Hello, we are the Beckers. We don’t know California at all. Can you help us? — Please make a travel guide for us. And don’t forget the food!",
   ],
 };
+const comic = (level, extra) => ({
+  title: "Meet the Beckers",
+  panels: COMIC_SCENES.map((scene, i) => img(`comic-${level}-${i + 1}`, `${scene}: “${BUBBLES[level][i]}”`)),
+  ...extra,
+});
+
+const PORTRAIT = { Anna: img("anna", ""), Thomas: img("thomas", ""), Lena: img("lena", ""), Ben: img("ben", "") };
+const becker = (name, age, role, says) => ({ name, age, role, says, img: PORTRAIT[name].src });
+
+const job = (extra) => ({
+  title: "Your job",
+  agent: img("agent", "A travel agent at his desk in San Francisco, with a globe, maps and photos"),
+  note: img("job", "Your job: You are a travel agent in San Francisco. Make a travel guide for the Beckers!"),
+  phrase: "You make a travel guide for the Beckers. In week 9, you present it to them.",
+  ...extra,
+});
+
+// The story: three pictures before the messages, one for each message, the parcel at the end
+const PICTURES = [
+  img("story-1", "Ben gives Bruno to his aunt Julia"),
+  img("story-2", "Julia on a cable car in San Francisco; Bruno is left on the seat"),
+  img("story-3", "Ben sits on his bed, sad"),
+];
+const MSG_PICS = [
+  img("msg-1", "Bruno in front of a big aquarium with sharks"),
+  img("msg-2", "Bruno on a film set"),
+  img("msg-3", "A pelican flies away with Bruno"),
+  img("msg-4", "Bruno on a rock under the stars in the desert"),
+  img("msg-5", "Bruno in a hot car in the desert"),
+  img("msg-6", "A black bear with a sandwich next to a car, Bruno on the seat"),
+  img("msg-7", "Bruno falls out of a red kayak on a lake"),
+  img("msg-8", "Bruno very small under a giant tree"),
+];
+const PARCEL = img("parcel", "Ben opens the front door and finds a parcel");
+const messages = (texts) => texts.map((text, i) => ({ ...MSG_PICS[i], text }));
 
 // Lit dots on the map, at their real position. `side` = where the name sits.
 const PLACES = [
@@ -49,168 +101,220 @@ const PLACES = [
   { id: "dv", name: "Death Valley", lon: -116.87, lat: 36.46, side: "r" },
   { id: "sb", name: "Santa Barbara", lon: -119.7, lat: 34.42, side: "l" },
   { id: "la", name: "Los Angeles", lon: -118.24, lat: 34.05, side: "b" },
-  { id: "jt", name: "Joshua Tree", lon: -115.9, lat: 33.87, side: "b" },
+  { id: "jt", name: "Joshua Tree", lon: -115.9, lat: 33.87, side: "r" },
   { id: "sd", name: "San Diego", lon: -117.16, lat: 32.72, side: "r" },
 ];
 
-// The four zones the students colour. Shapes are drawn generously and
-// clipped to California, so only the inner edges need to be right.
-const ZONES = {
-  coast: [[-125.5, 39.2], [-123.2, 39.2], [-122, 38.2], [-121.2, 36.8], [-120, 35], [-118.9, 34.6], [-117.9, 34.2], [-116.9, 33.2], [-116.9, 32.3], [-118, 31.5], [-125.5, 31.5]],
-  mountains: [[-121.4, 40.4], [-119.6, 40.6], [-119, 38.8], [-118.2, 37.8], [-118, 36.3], [-118.4, 35.2], [-118.9, 35.3], [-119.3, 36.4], [-120.1, 37.6], [-120.9, 38.9]],
-  desert: [[-118.2, 38.5], [-112, 38.5], [-112, 31.5], [-116.2, 31.5], [-116.2, 32.6], [-116.6, 33.8], [-117.6, 34.4], [-118.4, 35], [-118, 36.3]],
-  forest: [[-125.5, 42.6], [-123, 42.6], [-123, 40.6], [-123.6, 39.6], [-125.5, 39.4]],
+// As on the teacher's map sheet: the ocean and the three neighbour states
+// get a name, MEXICO is printed, N/E/S/W in a corner (map units).
+const MAP_SHEET = {
+  places: PLACES,
+  areas: [
+    { id: "or", name: "Oregon", kind: "state", x: 150, y: -12 },
+    { id: "nv", name: "Nevada", kind: "state", x: 380, y: 140 },
+    { id: "az", name: "Arizona", kind: "state", x: 584, y: 468 },
+    { id: "pac", name: "Pacific Ocean", kind: "ocean", x: 88, y: 430 },
+  ],
+  fixed: [{ text: "MEXICO", x: 470, y: 626 }],
+  compass: { x: 600, y: 60 },
+  frame: [-10, -44, 670, 684],
 };
 
-const ZONE_OF = { sf: 0, mo: 0, sb: 0, la: 0, sd: 0, yo: 1, lt: 1, dv: 2, jt: 2, rw: 3 };
-const ZONE_NAMES = ["the coast", "the mountains", "the desert", "the forest"];
-const sortItems = () => PLACES.map((p) => ({ t: p.name, g: ZONE_OF[p.id] }));
+// The colours of the sheet: coast blue, mountains brown, desert yellow, forest green.
+// Shapes are drawn generously and clipped to California.
+const ZONES = {
+  coast: [[-125.5, 39.2], [-123.2, 39.2], [-122, 38.2], [-121.2, 36.8], [-120, 35], [-118.9, 34.6], [-117.9, 34.2], [-116.9, 33.2], [-116.9, 32.3], [-118, 31.5], [-125.5, 31.5]],
+  forest: [[-125.5, 42.6], [-123, 42.6], [-123, 40.6], [-123.6, 39.6], [-125.5, 39.4]],
+};
+const KEY = [
+  { name: "coast", tone: 0 },
+  { name: "forest", tone: 3 },
+  { name: "mountains", tone: 1 },
+  { name: "desert", tone: 2 },
+];
 
 const mapTask = (extra) => ({
-  id: "s2-map", type: "map-pins", title: "Put the places on the map",
-  places: PLACES,
+  id: "s3-map", type: "map-pins", title: "My map of California",
+  ...MAP_SHEET,
+  sheet: "Download your map",
   ...extra,
 });
 
 const example = (extra) => ({
   type: "map-pins", example: true,
-  places: PLACES,
+  ...MAP_SHEET,
   given: ["sf", "la"],
-  zones: [{ name: "the coast", shape: ZONES.coast, tone: 0 }],
+  named: ["pac"],
+  zones: [{ name: "coast", shape: ZONES.coast, tone: 0 }, { name: "forest", shape: ZONES.forest, tone: 3 }],
+  key: KEY,
   ...extra,
 });
 
-const PAPER = { masthead: "West Coast Traveller", date: "Travel guide, part 1" };
-
-/* ======================= START ======================= */
+/* ======================= START (the LE sheets) ======================= */
 
 const START = {
   message: {
-    title: "A message from Germany",
-    note: [
-      "Hello from Germany!",
-      "We are the Beckers. Next summer we want to see California. We have 14 days and $6,000. The flights are already paid.",
-      "Can you make a travel guide for us? Please show it to us in week 9.",
-    ],
-    noteDe: "Hallo aus Deutschland! Wir sind die Beckers. Nächsten Sommer wollen wir Kalifornien sehen: 14 Tage, 6.000 Dollar, die Flüge sind schon bezahlt. Kannst du einen Reiseführer für uns machen? Zeig ihn uns bitte in Woche 9.",
-    sign: "Anna, Thomas, Lena and Ben",
-    phrase: "You make a travel guide for the Beckers. In week 9, you present it to them.",
-    phraseDe: "Du machst einen Reiseführer für die Beckers. In Woche 9 stellst du ihn ihnen vor.",
-  },
-  family: {
-    title: "Meet the Beckers",
-    intro: "Tap a person to hear their question.",
-    introDe: "Tippe auf eine Person und hör dir ihre Frage an.",
-    people: FAMILY.start,
+    comic: comic("start", {
+      intro: "Read the comic. Tap a picture to see it large.",
+      introDe: "Lies den Comic. Tippe auf ein Bild, dann wird es groß.",
+    }),
+    family: {
+      title: "The four Beckers",
+      intro: "Read what the four Beckers want.",
+      introDe: "Lies, was sich die vier Beckers wünschen.",
+      people: [
+        becker("Anna", 43, "mum", "I want a safe trip."),
+        becker("Thomas", 45, "dad", "Natur und Fotos!"),
+        becker("Lena", 15, "", "I want music and a big city."),
+        becker("Ben", 12, "", "I want animals and burgers!"),
+      ],
+    },
+    job: job({
+      intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
+      introDe: "Du arbeitest in einem Reisebüro in San Francisco. Mach einen Reiseführer für die Beckers!",
+      phraseDe: "Du machst einen Reiseführer für die Beckers. In Woche 9 stellst du ihn ihnen vor.",
+    }),
   },
   example: example({
     title: "What your map looks like",
-    intro: "This map is started. Your map gets all ten places and four colours.",
-    introDe: "Diese Karte ist angefangen. Deine Karte bekommt alle zehn Orte und vier Farben.",
-    notes: ["A dot and a name for every place", "One colour for every zone", "A key: what each colour means"],
-    notesDe: ["Ein Punkt und ein Name für jeden Ort", "Eine Farbe für jede Zone", "Eine Legende: was jede Farbe bedeutet"],
+    intro: "This map is started. Your map gets all ten places, the ocean, three states and four colours.",
+    introDe: "Diese Karte ist angefangen. Deine Karte bekommt alle zehn Orte, den Ozean, drei Staaten und vier Farben.",
+    notes: ["A name at every dot", "The ocean and the three states", "Four colours: blue, green, brown, yellow"],
+    notesDe: ["Ein Name an jedem Punkt", "Der Ozean und die drei Staaten", "Vier Farben: blau, grün, braun, gelb"],
   }),
   steps: [
     [
       {
-        type: "text", title: "Ten places in California",
-        intro: "Read about the ten places. Tap a dotted word for help.",
-        introDe: "Lies über die zehn Orte. Tippe auf ein gepunktetes Wort, wenn du Hilfe brauchst.",
-        text: {
-          ...PAPER,
-          headline: "Ten places in California",
-          lines: [
-            "California is on the west coast of the USA.",
-            "It has the sea, mountains, forests and [deserts|Wüsten].",
-            "",
-            "San Francisco is in the north. It has a big red",
-            "bridge: the Golden Gate Bridge. Monterey is south of",
-            "San Francisco. It has a big [aquarium|Aquarium].",
-            "",
-            "Santa Barbara is a small city by the sea. It has",
-            "white houses and long beaches. Los Angeles is the",
-            "biggest city. Here you can see Hollywood.",
-            "San Diego is near Mexico. It has a famous zoo.",
-            "",
-            "Yosemite is a [national park|Nationalpark] in the mountains.",
-            "It has [waterfalls|Wasserfälle] and bears. Lake Tahoe is a",
-            "big blue lake in the mountains.",
-            "",
-            "Death Valley is a desert. It is very, very hot.",
-            "Joshua Tree is a desert too. It has funny trees",
-            "and big rocks.",
-            "",
-            "Redwood National Park is in the far north. It has",
-            "the [tallest|höchsten] trees in the world.",
+        type: "story", title: "The shark who saw California",
+        intro: "Read the story. Tap a dotted word for help.",
+        introDe: "Lies die Geschichte. Tippe auf ein gepunktetes Wort, wenn du Hilfe brauchst.",
+        story: {
+          title: "The shark who saw California",
+          intro: [
+            "Ben has a small [toy shark|Spielzeughai]. His name is Bruno. Last summer, Ben’s aunt Julia was in **San Francisco**, a city on the coast. Bruno was in her bag. She took a cable car. Then Bruno was [gone|weg]! But there was a phone number on Bruno. Soon Ben got messages.",
           ],
+          pictures: PICTURES,
+          messages: messages([
+            "Hi Ben! I have your shark. We are in **Monterey**. It is south of San Francisco, on the Pacific Ocean. Bruno likes the aquarium!",
+            "Bruno had ice cream in **Santa Barbara**, a small town on the coast. Now we are in **Los Angeles**. It is a very big city. Bruno is in a film!",
+            "Hello from the zoo in **San Diego**, near Mexico! A big [bird|Vogel] took Bruno. Now he smells!",
+            "I’m Rosa from Arizona, the state next to California. We are in **Joshua Tree**. It is in the desert, east of Los Angeles. We look at the stars.",
+            "We are in **Death Valley** now. It is near Nevada. It is very hot: 49 degrees! Bruno’s nose is [soft|weich].",
+            "Bruno is in **Yosemite**, in the mountains. A bear took my sandwich! It did not take Bruno.",
+            "We are at **Lake Tahoe**. It is north of Yosemite, near Nevada. Bruno [fell|fiel] into the cold water!",
+            "Now we are in **Redwood National Park**. It is in the far north, near Oregon. The trees are very tall. Bruno is very small.",
+          ]),
+          end: [
+            "One month later, Ben opened the door. There was a [parcel|Paket]! It was from a travel agency in San Francisco. Bruno was in it! There was a card, too: “When are you coming?” Ben ran into the kitchen. “Mum! Dad! Lena! Let’s go to California!”",
+          ],
+          endPicture: PARCEL,
+          wordHelp: [["toy shark", "Spielzeughai"], ["gone", "weg"], ["bird", "Vogel"], ["soft", "weich"], ["to fall, fell", "fallen"], ["parcel", "Paket"]],
         },
       },
       {
-        id: "s1-read", type: "choice", title: "What is there?",
-        intro: "Read again. Tap the right answer.",
-        introDe: "Lies noch einmal. Tippe die richtige Antwort an.",
-        showText: true,
+        id: "s1-tick", type: "choice", title: "What happened to Bruno?",
+        intro: "Tap the right answer.",
+        introDe: "Tippe die richtige Antwort an.",
+        showText: true, cols: 3,
         help: [
-          "Look for the name of the place in the text.",
-          "The answer is in the same sentence or in the next one.",
-          "San Francisco … It has a big red bridge. → a big red bridge",
+          "Find the word in the story first: cable car, San Diego, Death Valley …",
+          "The answer is in the same message.",
+          "“Hello from the zoo in San Diego” → In San Diego, Bruno was at the zoo.",
         ],
         items: [
-          { q: "San Francisco has …", options: ["a big red bridge", "a famous zoo", "a hot desert"] },
-          { q: "San Diego has …", options: ["a famous zoo", "the tallest trees", "a blue lake"] },
-          { q: "Death Valley is …", options: ["very hot", "very cold", "a big city"] },
-          { q: "Lake Tahoe is …", options: ["in the mountains", "near Mexico", "in the desert"] },
+          { q: "Bruno is a …", options: ["toy shark", "dog", "bear"] },
+          { q: "Aunt Julia was on a …", options: ["cable car", "ship", "bus"] },
+          { q: "In San Diego, Bruno was at the …", options: ["zoo", "beach", "hotel"] },
+          { q: "In Death Valley it was very …", options: ["hot", "cold", "dark"] },
+          { q: "The bear took a …", options: ["sandwich", "shark", "bag"] },
+          { q: "The parcel was from a …", options: ["travel agency", "school", "zoo"] },
+        ],
+      },
+    ],
+    [
+      {
+        id: "s2-found", type: "match", title: "What did Bruno find there?",
+        intro: "What did Bruno see or find there? Tap a place, then the right thing.",
+        introDe: "Was gab es dort? Tippe einen Ort an, dann das Passende.",
+        heads: ["Place", "Bruno saw or found …"],
+        showText: true,
+        help: [
+          "Find the place in the story. Read the message about it.",
+          "Message 1 is Monterey, message 4 is Joshua Tree, message 8 is Redwood.",
+          "“We are in Joshua Tree … We look at the stars.” → Joshua Tree: a lot of stars",
+        ],
+        pairs: [
+          ["Monterey", "a big aquarium"],
+          ["Los Angeles", "a film"],
+          ["Joshua Tree", "a lot of stars"],
+          ["Lake Tahoe", "cold water"],
+          ["Redwood National Park", "very tall trees"],
+          ["Yosemite", "a bear"],
+        ],
+      },
+      {
+        id: "s2-where", type: "choice", title: "Where is it?",
+        intro: "Tap the right answer. It helps you with your map.",
+        introDe: "Tippe die richtige Antwort an. Das hilft dir bei der Karte.",
+        showText: true, cols: 5,
+        help: [
+          "Find the place in the story. The words after it say where it is.",
+          "Look for: on the coast, in the mountains, north of, south of, near …",
+          "“We are at Lake Tahoe. It is north of Yosemite.” → north of Yosemite",
+        ],
+        items: [
+          { q: "San Francisco", options: ["on the coast", "in the mountains"] },
+          { q: "Monterey", options: ["south of San Francisco", "north of San Francisco"] },
+          { q: "Santa Barbara", options: ["on the coast", "in the desert"] },
+          { q: "Los Angeles", options: ["a very big city", "a small town"] },
+          { q: "San Diego", options: ["near Mexico", "near Oregon"] },
+          { q: "Joshua Tree", options: ["east of Los Angeles", "on the coast"] },
+          { q: "Death Valley", options: ["near Nevada", "near Mexico"] },
+          { q: "Yosemite", options: ["in the mountains", "on the coast"] },
+          { q: "Lake Tahoe", options: ["north of Yosemite", "south of Yosemite"] },
+          { q: "Redwood National Park", options: ["in the far north", "in the far south"] },
+        ],
+      },
+      {
+        id: "s2-best", type: "choice", open: true, title: "Your favourite message",
+        intro: "Which message do you like best? Why?",
+        introDe: "Welche Nachricht gefällt dir am besten? Warum?",
+        cols: 1,
+        items: [
+          { q: "My favourite message is number …", options: ["1", "2", "3", "4", "5", "6", "7", "8"] },
+          { q: "… because it is", options: ["funny", "exciting", "sad"] },
         ],
       },
     ],
     [
       mapTask({
-        intro: "Tap a name, then tap its dot on the map.",
-        introDe: "Tippe einen Namen an, dann seinen Punkt auf der Karte.",
+        given: ["sf", "la"],
+        intro: "Tap a name, then tap its place on the map: the places, the ocean and the states.",
+        introDe: "Tippe einen Namen an, dann seinen Platz auf der Karte: die Orte, den Ozean und die Staaten.",
         help: [
-          "The cities are all by the sea. The parks are not.",
-          "North: Redwood. South, near Mexico: San Diego.",
-          "San Francisco is the dot at the big bay in the north.",
+          "Use your answers from “Where is it?”.",
+          "North is at the top. Oregon is north of California, Nevada and Arizona are east. The ocean is west.",
+          "Redwood National Park is in the far north, near Oregon → the dot at the top.",
         ],
+        after: "Now your own map: write the names and colour it. The colours are on the sheet.",
+        afterDe: "Jetzt deine eigene Karte: Schreib die Namen hin und male sie an. Die Farben stehen auf dem Blatt.",
       }),
-    ],
-    [
-      {
-        id: "s3-zones", type: "sort", title: "Find the zones",
-        intro: "Where is each place? Tap a place, then tap its zone.",
-        introDe: "Wo liegt jeder Ort? Tippe einen Ort an, dann seine Zone.",
-        groups: ZONE_NAMES,
-        items: sortItems(),
-        help: [
-          "Four zones: the coast, the mountains, the desert, the forest.",
-          "Hot and dry: Death Valley and Joshua Tree.",
-          "San Diego is by the sea → the coast.",
-        ],
-        after: "Now colour the four zones on your map. Draw a key.",
-        afterDe: "Male jetzt die vier Zonen auf deiner Karte an. Zeichne eine Legende.",
-      },
     ],
   ],
   doneWhen: {
     title: "Done when",
-    intro: "Look at your map. Tick what is true.",
-    introDe: "Schau dir deine Karte an. Hake ab, was stimmt.",
+    intro: "Look at your own map. Tick what is true.",
+    introDe: "Schau dir deine eigene Karte an. Hake ab, was stimmt.",
     items: [
-      "All ten places have a dot and a name.",
-      "The four zones have colours.",
-      "My key shows what each colour means.",
+      "All ten places have a name on my map.",
+      "I wrote the ocean and the three states.",
+      "My map has four colours: coast blue, forest green, mountains brown, desert yellow.",
     ],
     itemsDe: [
-      "Alle zehn Orte haben einen Punkt und einen Namen.",
-      "Die vier Zonen haben Farben.",
-      "Meine Legende zeigt, was jede Farbe bedeutet.",
+      "Alle zehn Orte haben einen Namen auf meiner Karte.",
+      "Ich habe den Ozean und die drei Staaten geschrieben.",
+      "Meine Karte hat vier Farben: Küste blau, Wald grün, Berge braun, Wüste gelb.",
     ],
-  },
-  canDo: {
-    id: "c-trip", type: "write", min: 0, counted: false, title: "Your first road trip",
-    intro: "Draw a road on your map: San Francisco and three places. Write about one place.",
-    introDe: "Zeichne eine Straße auf deine Karte: San Francisco und drei Orte. Schreib über einen Ort.",
-    frames: ["My road goes from San Francisco to …", "In … you can …", "Ben/Lena will like it, because …"],
   },
 };
 
@@ -218,132 +322,158 @@ const START = {
 
 const G = {
   message: {
-    title: "A message from Germany",
-    note: [
-      "Hello from Germany!",
-      "We are the Beckers, and next summer we want to see California. We have 14 days and $6,000 – the flights are already paid. But where should we go?",
-      "We need a travel guide, and you are our travel agent. In week 9 we come to your agency in San Francisco, and you show us your guide.",
-    ],
-    sign: "Anna, Thomas, Lena and Ben",
-    phrase: "You make a travel guide for the Beckers. In week 9, you present it to them.",
-  },
-  family: {
-    title: "Meet the Beckers",
-    intro: "Four people, four wishes. Tap a person to hear their question.",
-    people: FAMILY.g,
+    comic: comic("g", {
+      intro: "Read the comic. Tap a picture to see it large.",
+      introDe: "Lies den Comic. Tippe auf ein Bild, dann wird es groß.",
+    }),
+    family: {
+      title: "The four Beckers",
+      intro: "Read what the four Beckers want.",
+      introDe: "Lies, was sich die vier Beckers wünschen.",
+      people: [
+        becker("Anna", 43, "mum", "I want a safe trip. We have $6,000."),
+        becker("Thomas", 45, "dad", "Natur und Fotos, bitte! My English is … not so good."),
+        becker("Lena", 15, "", "I want music, street art and no long drives."),
+        becker("Ben", 12, "", "I want animals and films. And I’m hungry!"),
+      ],
+    },
+    job: job({
+      intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
+      introDe: "Du arbeitest in einem Reisebüro in San Francisco. Mach einen Reiseführer für die Beckers!",
+    }),
   },
   example: example({
     title: "What your map looks like",
-    intro: "This map is started. Yours shows all ten places and all four zones.",
-    notes: ["A dot and a name for every place", "One colour for each zone", "A key that explains the colours"],
+    intro: "This map is started. Yours shows all ten places, the ocean, the three neighbour states and four colours.",
+    notes: ["A name at every dot", "The ocean and the three neighbour states", "Coast blue, forest green, mountains brown, desert yellow"],
   }),
   steps: [
     [
       {
-        type: "text", title: "California in ten places",
-        intro: "Read the article. Tap a dotted word if you need help.",
-        introDe: "Lies den Artikel. Tippe auf ein gepunktetes Wort, wenn du Hilfe brauchst.",
-        text: {
-          ...PAPER,
-          headline: "California in ten places",
-          lines: [
-            "California is a big state on the west coast of the USA.",
-            "It has beaches, high mountains, forests and deserts.",
-            "Here are ten places that every visitor should know.",
-            "",
-            "Let's start in San Francisco in the north. It is famous",
-            "for the Golden Gate Bridge, its [steep|steil] hills and the",
-            "old cable cars. About two hours south by car, on the",
-            "coast, you find Monterey. Its aquarium is great, and you",
-            "can often see sea [otters|Otter] in the bay.",
-            "",
-            "Further south is Santa Barbara, a small city with white",
-            "houses, red roofs and long beaches. Two hours later you",
-            "are in Los Angeles, the biggest city in California. Here",
-            "you can visit the film studios of Hollywood. San Diego",
-            "is the last big city before Mexico. It has a famous zoo",
-            "and it is warm and sunny all year.",
-            "",
-            "Not everything is by the sea. In the Sierra Nevada",
-            "mountains you find Yosemite National Park, with huge",
-            "rock walls, waterfalls and bears. North of it, on the",
-            "[border|Grenze] with Nevada, lies Lake Tahoe, a deep blue",
-            "lake. People ski there in winter and swim in summer.",
-            "",
-            "In the south-east there is desert. Death Valley is one of",
-            "the hottest places on Earth: in summer it can be over",
-            "50 °C. Joshua Tree National Park has strange trees, big",
-            "rocks for climbing and a sky full of stars at night.",
-            "",
-            "And in the far north, close to Oregon, Redwood National",
-            "Park has the tallest trees in the world. Some of them",
-            "are more than 110 metres high.",
+        type: "story", title: "The shark who saw California",
+        intro: "Read the story. Tap a dotted word if you need help.",
+        introDe: "Lies die Geschichte. Tippe auf ein gepunktetes Wort, wenn du Hilfe brauchst.",
+        story: {
+          title: "The shark who saw California",
+          intro: [
+            "Ben Becker has a small toy shark. His name is Bruno. Last summer, Ben’s aunt Julia flew to **San Francisco**, a city on a big bay on the coast. Ben gave her Bruno for [good luck|Glück]. On her last day she took a cable car. Then her bag was open and Bruno was gone!",
+            "Ben was very sad. But Bruno had a [label|Schild] with a phone number. Three days later, the first message arrived.",
           ],
+          pictures: PICTURES,
+          messages: messages([
+            "Hi Ben! I’m Kim. I found your shark on a cable car. Now he is with me in **Monterey**, two hours south of San Francisco, on the Pacific Ocean. Today I showed him the big aquarium. The real sharks were not interested!",
+            "I’m Leo, Kim’s friend. We had ice cream in **Santa Barbara**, a town on the coast, north-west of Los Angeles. Now we are in **Los Angeles**, the biggest city in California. Bruno was in a film for three seconds. He played a dead fish!",
+            "Hello from the zoo in **San Diego**, the last big city before Mexico! This morning a pelican [stole|stahl] Bruno. We got him back, but now he smells a bit.",
+            "I’m Rosa from Arizona. That is the state in the south-east, next to California. I’m in **Joshua Tree**, a desert park east of Los Angeles. Last night Bruno and I counted stars.",
+            "Rosa again! We drove north to **Death Valley**, close to Nevada. It is 49 degrees here. Bruno was in the hot car, and now his nose is [soft|weich]. Sorry!",
+            "I’m Maya, a park ranger in **Yosemite**, in the mountains east of San Francisco. Last night a black bear opened a car. It took a sandwich, but it did not take Bruno. Smart bear!",
+            "Bruno is with us at **Lake Tahoe**, north of Yosemite. One side of the lake is in Nevada. Today Bruno fell out of our kayak. He can’t swim! My daughter [saved|rettete] him.",
+            "Greetings from **Redwood National Park** in the far north, near Oregon! The trees are 110 metres tall. Bruno is 11 centimetres tall. Now we are driving back to San Francisco.",
+          ]),
+          end: [
+            "Then there were no more messages. Ben waited for a month. But one rainy morning, he opened the front door and found a [parcel|Paket]. It was from a small travel agency in San Francisco. Bruno was in it! There was also a card: “This shark knows California. When are you coming?” Ben hung Bruno on his backpack and ran into the kitchen. “Mum! Dad! Lena! I know where we’re going next summer!”",
+          ],
+          endPicture: PARCEL,
+          wordHelp: [["good luck", "Glück"], ["label", "Schild"], ["to steal, stole", "stehlen"], ["soft", "weich"], ["to save", "retten"], ["parcel", "Paket"]],
         },
       },
       {
-        id: "s1-read", type: "match", title: "What can you find there?",
-        intro: "Match each place to what you can find there.",
-        introDe: "Ordne jedem Ort zu, was man dort findet.",
-        heads: ["Place", "What you find there"],
+        id: "s1-tf", type: "true-false", notInText: true, withMessage: true,
+        title: "True, false or not in the text?",
+        intro: "Tap true, false or not in the text. Write the number of the message.",
+        introDe: "Richtig, falsch oder nicht im Text? Tippe an und schreib die Nummer der Nachricht dazu.",
+        help: [
+          "Find the message about it first. Its number goes in the box.",
+          "Not in the text: the story does not say it, yes or no. Before message 1 there is no number: leave the box empty.",
+          "“It took a sandwich, but it did not take Bruno.” (message 6) → The bear took Bruno: false, 6.",
+        ],
+        items: [
+          { s: "Ben lost Bruno on a cable car.", answer: false },
+          { s: "Bruno was in a film.", answer: true, msg: [2] },
+          { s: "The pelican was from the zoo.", answer: "nit" },
+          { s: "It was very hot in Death Valley.", answer: true, msg: [5] },
+          { s: "The bear took Bruno.", answer: false, msg: [6] },
+          { s: "Bruno can swim well.", answer: false, msg: [7] },
+        ],
+      },
+    ],
+    [
+      {
+        id: "s2-order", type: "order", title: "What happened first?",
+        intro: "Tap the events in the order they happened.",
+        introDe: "Was passierte zuerst? Tippe die Ereignisse der Reihe nach an.",
         showText: true,
         help: [
-          "Find the name of the place in the text. The answer is close to it.",
-          "Look for words like “famous for”, “has” or “you can”.",
-          "San Francisco is famous for the Golden Gate Bridge … → the Golden Gate Bridge and cable cars",
+          "The messages are in order: message 1 came first.",
+          "Find each event in a message and look at its number.",
+          "Bruno was in an aquarium: message 1 → first.",
         ],
-        pairs: [
-          ["San Francisco", "the Golden Gate Bridge and cable cars"],
-          ["Monterey", "an aquarium and sea otters"],
-          ["Los Angeles", "the film studios of Hollywood"],
-          ["Yosemite", "rock walls, waterfalls and bears"],
-          ["Death Valley", "one of the hottest places on Earth"],
-          ["Redwood National Park", "the tallest trees in the world"],
+        items: [
+          "Bruno was in an aquarium.",
+          "A bird took Bruno.",
+          "Bruno’s nose got soft.",
+          "A bear opened a car.",
+          "Bruno fell into the water.",
+          "A parcel arrived in Germany.",
+        ],
+      },
+      {
+        id: "s2-find", type: "find", title: "Where are the ten places?",
+        intro: "Find the words in the text that say where each place is. You need them for your map.",
+        introDe: "Wo liegen die zehn Orte? Suche die Wörter im Text. Du brauchst sie für deine Karte.",
+        showText: true,
+        help: [
+          "Find the place in the bold words. The words after it say where it is.",
+          "Look for: on the coast, north-west of …, near …, in the mountains, in the far north.",
+          "“Lake Tahoe, north of Yosemite” → Lake Tahoe: north of Yosemite, one side is in Nevada",
+        ],
+        rows: [
+          { label: "San Francisco", keys: ["bay", "coast"] },
+          { label: "Monterey", given: "two hours south of San Francisco, on the Pacific Ocean" },
+          { label: "Santa Barbara", keys: ["coast", "north-west", "northwest", "north west"] },
+          { label: "Los Angeles", keys: ["biggest"] },
+          { label: "San Diego", keys: ["mexico"] },
+          { label: "Joshua Tree", keys: ["desert", "east of"] },
+          { label: "Death Valley", keys: ["nevada"] },
+          { label: "Yosemite", keys: ["mountain", "east of san francisco"] },
+          { label: "Lake Tahoe", keys: ["north of yosemite", "nevada"] },
+          { label: "Redwood National Park", keys: ["north", "oregon"] },
+        ],
+      },
+      {
+        id: "s2-answers", type: "write", title: "Answer in full sentences",
+        intro: "Answer the two questions in full sentences.",
+        introDe: "Antworte in ganzen Sätzen.",
+        showText: true,
+        questions: [
+          { q: "Who sent the parcel to Ben?", hint: "The parcel was from …" },
+          { q: "Why was Ben happy at the end?", hint: "Ben was happy because …" },
         ],
       },
     ],
     [
       mapTask({
-        intro: "Tap a name, then tap its dot on the map. Check when all ten are on it.",
-        introDe: "Tippe einen Namen an, dann seinen Punkt auf der Karte.",
+        given: ["sf"],
+        intro: "Tap a name, then its place: the ten places, the ocean and the three neighbour states.",
+        introDe: "Tippe einen Namen an, dann seinen Platz: die zehn Orte, den Ozean und die drei Nachbarstaaten.",
         help: [
-          "All the cities are on the coast. The parks are inland.",
-          "Go from north to south: Redwood first, San Diego last.",
-          "San Francisco is the dot at the big bay in the north.",
+          "Use the words you found in “Where are the ten places?”.",
+          "North is at the top. Oregon is north, Nevada east, Arizona south-east. The ocean is west.",
+          "Lake Tahoe is north of Yosemite, near Nevada → the dot on the border.",
         ],
+        after: "Now your own map: write the names and colour it. The colours are on the sheet.",
       }),
-    ],
-    [
-      {
-        id: "s3-zones", type: "sort", title: "Find the zones",
-        intro: "Which zone is each place in? Tap a place, then tap its zone.",
-        introDe: "In welcher Zone liegt jeder Ort? Tippe einen Ort an, dann seine Zone.",
-        groups: ZONE_NAMES,
-        items: sortItems(),
-        help: [
-          "The text has a part for each zone: the sea, the mountains, the desert, the far north.",
-          "Yosemite and Lake Tahoe are in the Sierra Nevada.",
-          "Monterey is on the coast → the coast.",
-        ],
-        after: "Now colour the four zones on your map and add a key.",
-      },
     ],
   ],
   doneWhen: {
     title: "Done when",
-    intro: "Check your map. Tick what is true.",
-    introDe: "Prüf deine Karte. Hake ab, was stimmt.",
+    intro: "Check your own map. Tick what is true.",
+    introDe: "Prüf deine eigene Karte. Hake ab, was stimmt.",
     items: [
-      "All ten places have a dot and a name.",
-      "Every zone has its own colour.",
-      "My key explains the colours, and every name is spelt right.",
+      "Every dot on my map has its name.",
+      "The ocean and the three neighbour states have their names.",
+      "My map has its colours: coast blue, forest green, mountains brown, desert yellow.",
     ],
-  },
-  canDo: {
-    id: "c-trip", type: "write", min: 0, counted: false, title: "Your first road trip",
-    intro: "Draw a route on your map from San Francisco to three places. Write why the Beckers will like them.",
-    introDe: "Zeichne eine Route von San Francisco zu drei Orten. Schreib, warum sie den Beckers gefallen.",
-    starters: ["First, we drive to …", "Lena will love … , because …", "Ben can …"],
   },
 };
 
@@ -351,129 +481,150 @@ const G = {
 
 const E = {
   message: {
-    title: "A message from Germany",
-    note: [
-      "Hello from Germany!",
-      "We're the Beckers, and next summer we're finally going to see California: 14 days, a budget of $6,000, and the flights are already booked. The only problem is that we have no idea where to go.",
-      "That's where you come in. We'd like you, our travel agent, to put together a guide for us. In week 9 we'll visit your agency in San Francisco, and you can present it.",
-    ],
-    sign: "Anna, Thomas, Lena and Ben",
-    phrase: "You make a travel guide for the Beckers. In week 9, you present it to them.",
-  },
-  family: {
-    title: "Meet the Beckers",
-    intro: "Four travellers, four very different wishes. Tap a person to hear their question.",
-    people: FAMILY.e,
+    comic: comic("e", {
+      intro: "Read the comic. Tap a picture to see it large.",
+    }),
+    family: {
+      title: "The four Beckers",
+      intro: "Read what the four Beckers want.",
+      people: [
+        becker("Anna", 43, "mum", "I want a safe trip, and we only have $6,000."),
+        becker("Thomas", 45, "dad", "Ich möchte Natur und gute Fotos! My English is … not so good."),
+        becker("Lena", 15, "", "I want street art, music and good food, but no long drives."),
+        becker("Ben", 12, "", "I want animals, films and adventures. And I’m hungry."),
+      ],
+    },
+    job: job({
+      intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
+    }),
   },
   example: example({
     title: "What your map looks like",
-    intro: "Here is a map that has been started. Yours will show all ten places and all four zones.",
-    notes: ["Every place: a dot and its name", "Every zone: its own colour", "A key that explains the colours"],
+    intro: "Here is a map that has been started. Yours will show all ten places, the ocean, the three neighbour states and four colours.",
+    notes: ["Every dot: its name", "The ocean and the three neighbour states", "Coast blue, forest green, mountains brown, desert yellow"],
   }),
   steps: [
     [
       {
-        type: "text", title: "From fog to desert",
-        intro: "Read the article about the ten places.",
-        text: {
-          ...PAPER,
-          headline: "From fog to desert: California in ten places",
-          lines: [
-            "California is about 1,200 kilometres long, and few",
-            "places on Earth pack so much into one state: foggy",
-            "cities, snowy peaks, burning deserts and forests older",
-            "than most countries. These ten places give you a first",
-            "idea.",
-            "",
-            "San Francisco, in the north, is built on more than forty",
-            "hills. Visitors ride its historic cable cars, walk across",
-            "the Golden Gate Bridge and take the boat to Alcatraz, the",
-            "island prison. About two hours south by car lies Monterey,",
-            "whose aquarium is one of the best in the world; sea otters",
-            "often float in the kelp just off the coast.",
-            "",
-            "Highway 1 then follows the cliffs down to Santa Barbara,",
-            "a relaxed town of white walls and red roofs between the",
-            "mountains and the sea. Los Angeles, the largest city in",
-            "the state, is home to Hollywood's film studios and miles",
-            "of beaches. San Diego, close to the Mexican border, is",
-            "known for its zoo and for sunshine almost all year.",
-            "",
-            "Inland, the Sierra Nevada rises to over 4,000 metres. In",
-            "Yosemite National Park, granite walls such as El Capitan",
-            "tower above waterfalls, meadows and black bears. Further",
-            "north, Lake Tahoe sits on the border with Nevada; its",
-            "water is so clear that you can see deep below the surface.",
-            "",
-            "The south-east is desert country. Death Valley holds the",
-            "record for the hottest air temperature ever measured,",
-            "56.7 °C, and its lowest point lies 86 metres below sea",
-            "level. In Joshua Tree National Park, spiky trees and",
-            "giant boulders attract climbers, and the night sky is",
-            "dark enough to see the Milky Way.",
-            "",
-            "Finally, in the far north near Oregon, Redwood National",
-            "Park protects the tallest trees on the planet: coast",
-            "redwoods more than 110 metres high and up to 2,000 years",
-            "old.",
+        type: "story", title: "The shark who saw California",
+        intro: "Read the story of Bruno’s trip.",
+        story: {
+          title: "The shark who saw California",
+          intro: [
+            "Ben Becker has a small toy shark called Bruno. Last summer, Ben’s aunt Julia flew to **San Francisco**, a city on a big bay on the coast. Ben gave her Bruno for [good luck|Glück]. On her last day she took a cable car. When she got off, her bag was open and Bruno was gone.",
+            "Ben was very sad. But there was a [label|Schild] around Bruno’s neck with a phone number and the words “I belong to Ben”. Three days later, the first message arrived.",
           ],
+          pictures: PICTURES,
+          messages: messages([
+            "Hi Ben! I’m Kim, and I found your shark on a cable car. I took him home to **Monterey**, two hours south of San Francisco, on the Pacific Ocean. Today I showed him the big aquarium. The real sharks were not interested. My friend Leo is driving south tomorrow. Can Bruno go with him?",
+            "Leo here! First we had ice cream in **Santa Barbara**, a town with red roofs on the coast, north-west of Los Angeles. Now we are in **Los Angeles**, the biggest city in California. I work for a film studio, and Bruno was in a film for three seconds! He played a dead fish.",
+            "Hello from the zoo in **San Diego**, the last big city before Mexico! I’m a zookeeper, and Leo is my brother. This morning a pelican stole Bruno. We got him back, but now he smells a bit.",
+            "Hi, I’m Rosa from Arizona, California’s neighbour in the south-east. I’m climbing in **Joshua Tree**, a desert park east of Los Angeles. Bruno sat on a rock with me, and we counted stars until three o’clock in the morning.",
+            "Rosa again! We drove north to **Death Valley**, close to Nevada. It is 49 degrees here. I left Bruno in the car for ten minutes, and his nose [melted|schmolz] a little. Sorry!",
+            "This is Maya. I’m a park ranger in **Yosemite**, in the mountains east of San Francisco. Last night a black bear opened a car because there was a sandwich in it. Bruno was next to the sandwich. The bear took the sandwich and left the shark. Smart bear!",
+            "Hi Ben, Bruno is on holiday with us at **Lake Tahoe**, north of Yosemite. One side of the lake is in Nevada. Bruno fell out of our kayak today. All sharks can swim, right? Well, not this one. My daughter jumped into the [freezing|eiskalt] water and saved him.",
+            "Greetings from **Redwood National Park** in the far north, near Oregon! The trees here are 110 metres tall. Bruno is 11 centimetres tall. We are driving back to San Francisco now.",
+          ]),
+          end: [
+            "Then there were no more messages. One week, two weeks, a month. Ben thought that Bruno was lost for ever. But one rainy morning, he opened the front door and found a [parcel|Paket]. It was from a small travel agency in San Francisco. Bruno was in it, with a soft nose and a card: “This shark has seen more of California than most Californians. When are you coming?” Ben hung Bruno on his backpack and ran into the kitchen. “Mum! Dad! Lena! I know where we’re going next summer!”",
+          ],
+          endPicture: PARCEL,
+          wordHelp: [["good luck", "Glück"], ["label", "Schild"], ["to melt", "schmelzen"], ["freezing", "eiskalt"], ["parcel", "Paket"]],
         },
       },
       {
-        id: "s1-read", type: "true-false", withLine: true, title: "True or false? Give the line",
-        intro: "Decide true or false, then give the line that proves it.",
+        id: "s1-tf", type: "true-false", notInText: true, withMessage: true,
+        title: "True, false or not in the text?",
+        intro: "Decide, and give the number of the message that proves it.",
         help: [
-          "Find the place first; the proof is in the sentence about it.",
-          "Numbers and names are good clues: hours, metres, Nevada, Oregon.",
-          "“about two hours south by car lies Monterey” (line 9) → five hours is false.",
+          "Find the message the sentence is about; its number goes in the box.",
+          "“Not in the text” means the story does not say it either way. The part before message 1 has no number: leave the box empty.",
+          "“we counted stars until three o’clock in the morning” (message 4) → they went to bed early: false, 4.",
         ],
         items: [
-          { s: "San Francisco is built on more than forty hills.", answer: true, lines: [6, 7] },
-          { s: "Monterey is about five hours south of San Francisco.", answer: false, lines: [9] },
-          { s: "Santa Barbara lies between the mountains and the sea.", answer: true, lines: [13, 14] },
-          { s: "Lake Tahoe is on the border with Oregon.", answer: false, lines: [21] },
-          { s: "The lowest point of Death Valley is below sea level.", answer: true, lines: [25, 26] },
-          { s: "Coast redwoods can live for up to 2,000 years.", answer: true, lines: [31, 32] },
+          { s: "Aunt Julia lost Bruno on her first day in San Francisco.", answer: false },
+          { s: "Kim lives near the ocean.", answer: true, msg: [1] },
+          { s: "Bruno had an important role in a film.", answer: false, msg: [2] },
+          { s: "The pelican was from the zoo.", answer: "nit" },
+          { s: "Rosa and Bruno went to bed early in Joshua Tree.", answer: false, msg: [4] },
+          { s: "It was a bad idea to leave food in the car in Yosemite.", answer: true, msg: [6] },
+          { s: "Bruno is a good swimmer.", answer: false, msg: [7] },
+        ],
+      },
+    ],
+    [
+      {
+        id: "s2-order", type: "order", title: "What happened first?",
+        intro: "Put the events in the order they happened.",
+        showText: true,
+        help: [
+          "The messages are numbered in the order they arrived.",
+          "Match each event to its message, then follow the numbers.",
+          "“Today I showed him the big aquarium” is message 1 → the real sharks come first.",
+        ],
+        items: [
+          "Somebody showed Bruno some real sharks.",
+          "A bird took Bruno.",
+          "Bruno’s nose melted.",
+          "Bruno was next to a sandwich.",
+          "A girl jumped into cold water.",
+          "A parcel arrived in Germany.",
+        ],
+      },
+      {
+        id: "s2-find", type: "find", title: "Where are the ten places?",
+        intro: "Find the words in the text that say where each place is. You need them for your map.",
+        showText: true,
+        help: [
+          "The place names are in bold; the words around them say where they are.",
+          "Look for directions (north-west of …, east of …) and neighbours (near Oregon, close to Nevada).",
+          "“Joshua Tree, a desert park east of Los Angeles” → Joshua Tree: a desert park east of Los Angeles",
+        ],
+        rows: [
+          { label: "San Francisco", keys: ["bay", "coast"] },
+          { label: "Monterey", given: "two hours south of San Francisco, on the Pacific Ocean" },
+          { label: "Santa Barbara", keys: ["coast", "north-west", "northwest", "north west"] },
+          { label: "Los Angeles", keys: ["biggest"] },
+          { label: "San Diego", keys: ["mexico"] },
+          { label: "Joshua Tree", keys: ["desert", "east of"] },
+          { label: "Death Valley", keys: ["nevada"] },
+          { label: "Yosemite", keys: ["mountain", "east of san francisco"] },
+          { label: "Lake Tahoe", keys: ["north of yosemite", "nevada"] },
+          { label: "Redwood National Park", keys: ["north", "oregon"] },
+        ],
+      },
+      {
+        id: "s2-answers", type: "write", title: "Answer in full sentences",
+        intro: "Answer the three questions in full sentences.",
+        showText: true, minEach: 5,
+        questions: [
+          { q: "How did the finders know who Bruno belonged to?" },
+          { q: "Why does Maya say “Smart bear!”?" },
+          { q: "Which message is your favourite? Give a reason." },
         ],
       },
     ],
     [
       mapTask({
-        intro: "Put all ten places on the map: tap a name, then its dot.",
+        given: [],
+        intro: "Put every name in its place: the ten places, the ocean and the three neighbour states.",
         help: [
-          "The cities line the coast; the national parks lie inland.",
-          "Work from north to south, from Redwood down to San Diego.",
-          "San Francisco is the dot at the large bay in the north.",
+          "Use the words you found in “Where are the ten places?”.",
+          "North is at the top: Oregon lies north of California, Nevada east, Arizona south-east; the ocean is west.",
+          "Santa Barbara is “on the coast, north-west of Los Angeles” → the coast dot just left of Los Angeles.",
         ],
+        after: "Now your own map: write the names and colour it. The colours are on the sheet.",
       }),
-    ],
-    [
-      {
-        id: "s3-zones", type: "sort", title: "Find the zones",
-        intro: "Sort the places into the four zones, then colour the zones on your map.",
-        groups: ZONE_NAMES,
-        items: sortItems(),
-        help: [
-          "Each paragraph of the article is about one zone.",
-          "The Sierra Nevada paragraph: Yosemite and Lake Tahoe.",
-          "Santa Barbara lies “between the mountains and the sea” → the coast.",
-        ],
-        after: "Now colour the four zones on your map and add a key.",
-      },
     ],
   ],
   doneWhen: {
     title: "Done when",
-    intro: "Check your map against these three points.",
+    intro: "Check your own map against these three points.",
     items: [
-      "All ten places are on my map, each with a dot and a name.",
-      "Every zone has its own colour, and the key explains them.",
-      "Every name is spelt correctly.",
+      "All ten places are on my map, each name next to its dot.",
+      "The ocean and the three neighbour states are named, and every name is spelt correctly.",
+      "The coast is blue, the forest green, the mountains brown and the desert yellow.",
     ],
-  },
-  canDo: {
-    id: "c-trip", type: "write", min: 0, counted: false, title: "A first road trip",
-    intro: "Draw a route from San Francisco to three places and explain which Becker each stop is for.",
   },
 };
 
@@ -482,12 +633,19 @@ export default {
   id: "reading",
   week: 1,
   competence: "Reading",
-  title: "Ten places, one map",
+  title: "The shark who saw California",
   // Arc text of the stamp that lands on a finished task
   stamp: "CALIFORNIA · WEEK 1",
   levels: { start: START, g: G, e: E },
-  // The empty map for the student's own work (Example card)
-  map: { places: PLACES, title: "My California map" },
+  // The student's own map: the teacher's map page for each level
+  map: {
+    sheets: {
+      start: "assets/pdf/unit3/week1-map-start.pdf",
+      g: "assets/pdf/unit3/week1-map-g.pdf",
+      e: "assets/pdf/unit3/week1-map-e.pdf",
+    },
+    file: "My_map_of_California.pdf",
+  },
   plan: UNIT3_PLAN(),
 };
 
@@ -496,7 +654,7 @@ function UNIT3_PLAN() {
   return {
     title: "Unit 3 · A travel guide for the Beckers",
     rows: [
-      { competence: "Reading", dates: "Woche 1", section: "reading", task: "Karte: 10 Orte beschriftet, Zonen gefärbt (Vorlage für Folie 1)" },
+      { competence: "Reading", dates: "Woche 1", section: "reading", task: "Karte: 10 Orte, Ozean und 3 Nachbarstaaten beschriftet, gefärbt (Vorlage für Folie 1)" },
       { competence: "Vocabulary", dates: "Woche 2", section: "vocabulary", task: "Folie 1: Karte, Route, Name der Agentur · Folie 2: 5 nützliche Fakten" },
       { competence: "Mediation", dates: "Woche 3", section: "mediation", task: "Folie 3: San Francisco" },
       { competence: "Charts", dates: "Woche 4", section: "charts", task: "Folie 7: das Budget von $6,000 als Diagramm mit Beschreibung" },

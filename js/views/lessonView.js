@@ -4,7 +4,8 @@
  * the slots in the header, answers saved per level, a PDF for the teacher.
  * The week follows the teacher's project format (Instructions Unit 3.md):
  *
- *   Message  the Beckers write; what this week is for
+ *   Message  the Beckers: the comic, the family, your job (week 1); later
+ *            what the Beckers ask for this week
  *   Example  what the result looks like
  *   Step 1–3 the three steps, each with Help (hint → more help → example)
  *   Done     "Done when" — three ticks about your own work — and the PDF
@@ -22,7 +23,7 @@ import { LESSONS } from "../data/lessons/index.js";
 import { getUnit } from "../data/units.js";
 import { LEVELS, getLevel, setLevel, levelLabel, getRecords, saveRecord } from "../state/lessonStore.js";
 import { getName, setName } from "../state/answersStore.js";
-import { buildLessonPdf, buildMapPdf } from "../utils/lessonPdf.js";
+import { buildLessonPdf } from "../utils/lessonPdf.js";
 import { downloadPdf } from "../utils/pdf.js";
 
 const SLOTS = [
@@ -109,7 +110,14 @@ function buildLesson(root, lesson, level) {
   const labelOf = (slot) => SLOTS.find((s) => s.id === slot)?.label ?? (slot === "cando" ? "Can do" : slot);
   const german = level === "start" ? "shown" : level === "g" ? "tap" : "none";
   const arcBase = lesson.stamp ?? lesson.title.toUpperCase();
-  const textCard = L.steps.flat().find((c) => c.type === "text");
+  // the reading text: a clipping ("text") or pictures + messages ("story")
+  const isReading = (c) => c.type === "text" || c.type === "story";
+  const textCard = L.steps.flat().find(isReading);
+  // the student's own map sheet for this level (the teacher's PDF page)
+  const sheetLink = (label) => el("a.lbtn.key.ex__sheet", {
+    href: lesson.map.sheets[level], download: lesson.map.file ?? "map.pdf",
+    html: `${MAPSHEET}<span>${label}</span>`,
+  });
 
   const view = el(`div.lesson.lesson--u${unitInfo?.number ?? 0}`, { "data-level": level });
   const tasks = []; // counted tasks: { id, slot, title }
@@ -203,7 +211,7 @@ function buildLesson(root, lesson, level) {
     let pane = null;
     btn.addEventListener("click", () => {
       if (!pane) {
-        pane = el("div.lclip.lcard__pane", { role: "region", "aria-label": textCard.text.headline }, KIT.text(textCard));
+        pane = el("div.lclip.lcard__pane", { role: "region", "aria-label": textCard.text?.headline ?? textCard.story.title }, KIT[textCard.type](textCard));
         main.append(pane);
       }
       const open = !main.classList.contains("is-text-open");
@@ -233,7 +241,7 @@ function buildLesson(root, lesson, level) {
     next.addEventListener("click", () => go(pos + 1));
     const card = { slot, node, kind, task, back, next };
     if (kind === "task") {
-      card.stamp = stamp(`${arcBase} · ${task.type === "write" ? "WRITTEN" : "CHECKED"} ·`);
+      card.stamp = stamp(`${arcBase} · ${task.type === "write" ? "WRITTEN" : task.open ? "CHOSEN" : "CHECKED"} ·`);
       node.append(card.stamp);
       // after the widget has checked: remember this score and stamp again
       node.addEventListener("click", (e) => {
@@ -255,13 +263,14 @@ function buildLesson(root, lesson, level) {
     const h = head(task, extra);
     const body = el("div.lcard__body", {}, KIT[task.type](task, ctxFor(task)));
     if (task.after) {
-      body.append(el("p.lcard__after", {}, el("span", { html: PENCIL }), el("span", {},
+      body.append(el("div.lcard__after", {}, el("span", { html: PENCIL }), el("p.lcard__after-t", {},
         task.after,
-        task.afterDe && german === "shown" ? el("span.lcard__after-de", { lang: "de", text: task.afterDe }) : null)));
+        task.afterDe && german === "shown" ? el("span.lcard__after-de", { lang: "de", text: task.afterDe }) : null),
+        task.sheet ? sheetLink(task.sheet) : null));
     }
     const main = el("div.lcard__main", {}, h, body);
     const tools = [];
-    if ((task.withLine || task.showText) && textCard) tools.push(textTool(main));
+    if ((task.withLine || task.withMessage || task.showText) && textCard) tools.push(textTool(main));
     if (task.help?.length) tools.push(helpTool(task, node));
     if (tools.length) {
       h.classList.add("has-tool");
@@ -277,35 +286,28 @@ function buildLesson(root, lesson, level) {
     addCard(slot, node, main, "show");
   }
 
-  // Message: the Beckers write to your new agency
+  // Message: the Beckers (week 1: the comic, the family, your job)
   {
     const m = L.message;
-    const note = el("div.msg__note", {},
-      ...m.note.map((p, i) => el(i === 0 ? "p.msg__hello" : "p.msg__p", { text: p })),
-      el("p.msg__sign", { text: m.sign }));
-    const side = el("div.msg__side", {},
-      el("p.msg__phrase", { text: m.phrase }),
-      m.phraseDe && german === "shown" ? el("p.msg__de", { lang: "de", text: m.phraseDe }) : null,
-      m.noteDe && german === "shown" ? el("p.msg__de.msg__de--note", { lang: "de", text: m.noteDe }) : null);
-    showCard("message", { title: m.title }, el("div.lcard__body.msg", {}, note, side));
-    showCard("message", L.family, el("div.lcard__body", {}, KIT.family(L.family)));
+    showCard("message", m.comic, el("div.lcard__body", {}, KIT.comic(m.comic)), ".lcard--comic");
+    showCard("message", m.family, el("div.lcard__body", {}, KIT.family(m.family)), ".lcard--family");
+    const j = m.job;
+    showCard("message", j, el("div.lcard__body.job", {},
+      el("div.job__pics", {},
+        el("img.job__agent", { src: j.agent.src, alt: j.agent.alt, decoding: "async" }),
+        el("img.job__note", { src: j.note.src, alt: j.note.alt, decoding: "async" })),
+      el("div.job__line", {},
+        el("p.job__phrase", { text: j.phrase }),
+        j.phraseDe && german === "shown" ? el("p.job__de", { lang: "de", text: j.phraseDe }) : null)));
   }
 
-  // Example: the model, and the empty map to download
+  // Example: the model, and your own map sheet to download
   {
     const x = L.example;
     const notes = el("ul.ex__notes", {}, x.notes.map((n, i) =>
       el("li", {}, el("span.ex__ring", { html: RING }), el("span", {}, n,
         x.notesDe?.[i] && german === "shown" ? el("span.ex__de", { lang: "de", text: x.notesDe[i] }) : null))));
-    const sheetBtn = el("button.lbtn.key.ex__sheet", { type: "button", html: `${MAPSHEET}<span>Download the empty map</span>` });
-    sheetBtn.addEventListener("click", () => {
-      downloadPdf(buildMapPdf({
-        title: lesson.map.title,
-        places: lesson.map.places,
-        hint: "Write the name next to each dot. Colour the four zones. Fill in the key.",
-      }), "California_map.pdf");
-    });
-    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: german === "shown" ? "Your map: / Deine Karte:" : "Your own map:" }), sheetBtn);
+    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: german === "shown" ? "Your map: / Deine Karte:" : "Your own map:" }), sheetLink("Download your map"));
     showCard("example", x, el("div.lcard__body.ex", {}, KIT["map-pins"](x, { state: null, update() {} }), side));
   }
 
@@ -313,8 +315,8 @@ function buildLesson(root, lesson, level) {
   L.steps.forEach((step, i) => {
     const slot = `step${i + 1}`;
     for (const c of step) {
-      if (c.type === "text") {
-        showCard(slot, c, el("div.lclip", {}, KIT.text(c)), ".lcard--input");
+      if (isReading(c)) {
+        showCard(slot, c, el("div.lclip", {}, KIT[c.type](c)), ".lcard--input");
       } else {
         taskCard(slot, c);
       }
@@ -461,6 +463,10 @@ function buildLesson(root, lesson, level) {
         big.textContent = String(res.words ?? 0);
         big.setAttribute("y", "70");
         small.textContent = "words";
+      } else if (c.task.open) {
+        big.textContent = "✓";
+        big.setAttribute("y", "74");
+        small.textContent = "";
       } else {
         big.textContent = `${r.lastScore ?? r.firstScore ?? res.score}/${res.total}`;
         big.setAttribute("y", "74");
@@ -526,7 +532,7 @@ function buildLesson(root, lesson, level) {
       nameInput.classList.add("is-missing");
       return;
     }
-    const counted = L.steps.flat().filter((c) => c.type !== "text" && c.counted !== false);
+    const counted = L.steps.flat().filter((c) => !isReading(c) && c.counted !== false);
     const pct = percentDone();
     const doc = {
       title: `Week ${lesson.week} · ${lesson.competence} · ${lesson.title}`,
@@ -541,6 +547,7 @@ function buildLesson(root, lesson, level) {
         return {
           heading: `${labelOf(slot)} · ${t.title}`,
           write: t.type === "write",
+          open: !!t.open,
           min: t.min,
           words: r.result?.words ?? 0,
           done: !!r.result?.done,
@@ -581,7 +588,7 @@ function planPercent(unit, section, level) {
   const records = getRecords(unit, section, level);
   if (!Object.keys(records).length) return null;
   const L = lesson.levels[level];
-  const ids = L.steps.flat().filter((c) => c.type !== "text" && c.counted !== false).map((t) => t.id).concat("doneWhen");
+  const ids = L.steps.flat().filter((c) => c.type !== "text" && c.type !== "story" && c.counted !== false).map((t) => t.id).concat("doneWhen");
   return Math.round((100 * ids.filter((id) => records[id]?.result?.done).length) / ids.length);
 }
 

@@ -270,9 +270,14 @@ help, example); "Show the text" opens the reading text beside a task.
 - **Moment, the map in light:** the California map is drawn from Natural Earth
   data (public domain) as a lit coastline over dark land; the towns are warm
   lights (`--lamp: #f5cf8a`), the only warm colour on the page. Zones are
-  translucent: coast blue, mountains grey-blue, desert amber, forest green.
+  translucent, in the colours of the teacher's map sheet: coast blue, forest
+  green, mountains brown, desert yellow. The slots for the ocean and the
+  states are dashed lines of light, as the lines on the sheet.
+- **The teacher's pictures** (the comic, the Beckers, Bruno's trip) are
+  painted on cream; they sit in a thin lit frame and carry the colour of
+  their card, the glass around them stays quiet.
 - Type: Playfair Display 600 for titles, Inter for the interface and the
-  tasks, Caveat for the human voice only (the Beckers' message and questions,
+  tasks, Caveat for the human voice only (the Beckers' own words,
   the week line, the heads of groups and keys).
 - Motion: presses and choices only, 150 ms, one easing; the stamp is the one
   entrance. Reduced motion turns it all off.

@@ -3,12 +3,8 @@
  * like pdf.js — no library. Taken from Klasse 9's writer (its
  * DESIGN-SYSTEM.md §22): page 1 the answers, last page the Lernzeitplan.
  * Here the self-check is the week's "Done when", and the plan says Klasse 8.
- *
- * Also: the empty California map (buildMapPdf), the student's own sheet
- * for the week-1 result.
+ * (The student's own map sheet is the teacher's PDF page, in assets/pdf.)
  */
-
-import { MAP_W, MAP_H, project, CALIFORNIA, NEIGHBOURS } from "../kit/californiaMap.js";
 
 const PAGE_W = 595; // A4 portrait, points
 const PAGE_H = 842;
@@ -30,7 +26,7 @@ const fitChars = (width, size) => Math.floor(width / (size * 0.49));
  * @param {{
  *   title: string, name: string, level: string, date: string, percent: number,
  *   open: string[],
- *   tasks: Array<{heading: string, write: boolean, min?: number, words: number, done: boolean,
+ *   tasks: Array<{heading: string, write: boolean, open?: boolean, min?: number, words: number, done: boolean,
  *     score: number|null, firstScore: number|null, total: number|null,
  *     items: Array<{label: string, answer: string, ok?: boolean, own?: boolean}>}>,
  *   selfCheck: Array<{label: string, answer: string}>,
@@ -49,75 +45,6 @@ export function buildLessonPdf(doc) {
     pages.forEach((p, i) => p.push(`BT /F1 8 Tf ${PAGE_W - MARGIN - 50} ${BOTTOM - 26} Td (${escapeText(`Page ${i + 1} of ${pages.length}`)}) Tj ET`));
   }
   return assemblePdf(pages.map((p) => p.join("\n")));
-}
-
-/**
- * The empty map: California with one dot for every place and no names,
- * a key with four empty rows, a line for the name. The dots sit exactly
- * where the map task on screen has them.
- *
- * @param {{ title: string, places: Array<{lon: number, lat: number}>, hint: string }} sheet
- * @returns {Blob}
- */
-export function buildMapPdf(sheet) {
-  const ops = [];
-  const p = pen(ops);
-  p.text(MARGIN, PAGE_H - 62, "F2", 22, sheet.title);
-  p.text(MARGIN, PAGE_H - 88, "F1", 11, "Name:");
-  p.rule(MARGIN + 36, PAGE_H - 90, MARGIN + 260, 0.6);
-  p.text(MARGIN, PAGE_H - 108, "F1", 10, sheet.hint, GREY);
-
-  // The map box: as large as fits above the key
-  const scale = 0.86;
-  const left = MARGIN;
-  const top = PAGE_H - 124;
-  const bx = (x) => left + x * scale;
-  const by = (y) => top - y * scale;
-  const W = MAP_W * scale;
-  const H = MAP_H * scale;
-  ops.push("q", `${left} ${(top - H).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)} re W n`);
-  ops.push("0.72 G 0.5 w", pathOps(NEIGHBOURS, bx, by), "S");
-  ops.push("0 G 1.1 w 1 j", pathOps(CALIFORNIA, bx, by), "S");
-  ops.push("Q", "0.6 G 0.6 w", `${left} ${(top - H).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)} re S`, "0 G");
-  for (const pl of sheet.places) {
-    const [x, y] = project(pl.lon, pl.lat);
-    ops.push(circle(bx(x), by(y), 3.6), "f");
-  }
-
-  // The key: four rows, a box to colour and a line to write on
-  let y = top - H - 30;
-  p.text(MARGIN, y, "F2", 12, "Key");
-  y -= 24;
-  for (let i = 0; i < 4; i++) {
-    const x = MARGIN + (i % 2) * 250;
-    const yy = y - Math.floor(i / 2) * 30;
-    p.frame(x, yy - 4, 26, 16);
-    p.rule(x + 36, yy - 4, x + 220, 0.6);
-  }
-  return assemblePdf([ops.join("\n")]);
-}
-
-/** SVG "Mx y Lx y … Z" (as in californiaMap.js) to PDF path operators. */
-function pathOps(d, bx, by) {
-  const out = [];
-  for (const m of d.matchAll(/([MLZ])\s*(?:(-?[\d.]+)\s+(-?[\d.]+))?/g)) {
-    if (m[1] === "Z") out.push("h");
-    else out.push(`${bx(+m[2]).toFixed(1)} ${by(+m[3]).toFixed(1)} ${m[1] === "M" ? "m" : "l"}`);
-  }
-  return out.join(" ");
-}
-
-/** A circle as four Bézier curves. */
-function circle(cx, cy, r) {
-  const k = r * 0.5523;
-  const f = (v) => v.toFixed(2);
-  return [
-    `${f(cx + r)} ${f(cy)} m`,
-    `${f(cx + r)} ${f(cy + k)} ${f(cx + k)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c`,
-    `${f(cx - k)} ${f(cy + r)} ${f(cx - r)} ${f(cy + k)} ${f(cx - r)} ${f(cy)} c`,
-    `${f(cx - r)} ${f(cy - k)} ${f(cx - k)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c`,
-    `${f(cx + k)} ${f(cy - r)} ${f(cx + r)} ${f(cy - k)} ${f(cx + r)} ${f(cy)} c`,
-  ].join(" ");
 }
 
 /** Drawing helpers bound to one page's operator list. */
@@ -188,7 +115,10 @@ function layoutAnswers(doc, size) {
     let res;
     let color;
     if (task.write) {
-      res = `${task.words} words (min. ${task.min})`;
+      res = task.min ? `${task.words} words (min. ${task.min})` : `${task.words} words`;
+      color = task.done ? GREEN : RED;
+    } else if (task.open) {
+      res = task.done ? "done" : "not done";
       color = task.done ? GREEN : RED;
     } else if (task.score == null) {
       res = "not checked";
@@ -208,6 +138,13 @@ function layoutAnswers(doc, size) {
     for (const item of task.items) {
       const answer = (item.answer ?? "").trim();
       if (item.own) {
+        // a question first, if the task asked several (answers in full sentences)
+        if (item.label) {
+          const q = wrap(item.label, fitChars(W - 16, size));
+          ensure((q.length + 1) * lh);
+          q.forEach((l, i) => p.text(MARGIN + 14, y - i * lh, "F1", size - 0.5, l, GREY));
+          y -= q.length * lh + 2;
+        }
         if (!answer) {
           p.text(MARGIN + 14, y, "F2", size - 0.5, "— not written —", RED);
           y -= lh + 2;

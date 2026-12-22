@@ -1,10 +1,12 @@
 # Unit 3 story plan: A travel guide for the Beckers
 
-Draft of 22 Dec 2026, from the teacher's notes ("Instructions Unit 3"). One page: the story that runs under the nine Lernzeit weeks. Dates, the presentation app and the grading criteria are still open.
+Draft of 22 Dec 2026, from the teacher's notes and the week 1 worksheets ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
 
 ## The premise
 
-You open your own travel agency in San Francisco. A German family writes to you: they want to see California next summer, and they need a guide. Over nine weeks you build that guide as a presentation of eight slides on the iPad. In week 9 the family comes to your agency, and you present it to them.
+You are a travel agent in San Francisco. A German family, the Beckers, walks into your agency: California is so big, where should they start? "Please make a travel guide for us!" Over nine weeks you build that guide as a presentation of eight slides on the iPad. In week 9 the family comes back to your agency, and you present it to them.
+
+How they got there (the week 1 story, "The shark who saw California"): Ben's toy shark Bruno was lost on a cable car in San Francisco. Eight strangers sent Ben messages as Bruno travelled through California (Monterey, Santa Barbara and Los Angeles, San Diego, Joshua Tree, Death Valley, Yosemite, Lake Tahoe, Redwood National Park). A month later Bruno came home in a parcel from a small travel agency in San Francisco, with a card: "When are you coming?"
 
 > You make a travel guide for the Beckers. In week 9, you present it to them.
 
@@ -12,7 +14,7 @@ You work alone, one Lernzeit (60 minutes) a week. From the first day you know wh
 
 ## The Beckers
 
-From Germany, 14 days, $6,000 for everything but the flights.
+From Germany, 14 days, $6,000 for everything but the flights. What they want is in their own words on worksheet 1, a little more on each level (Start: "I want a safe trip." / E-Kurs: "I want a safe trip, and we only have $6,000.").
 
 | Who | Wants | Asks |
 |---|---|---|
@@ -33,7 +35,7 @@ Each week opens with a short message from the Beckers that asks for the next pie
 
 | Week | Skill | The Beckers ask | The student makes |
 |---|---|---|---|
-| 1 | Reading | "Where should we go?" | The map: ten places named, four zones coloured, a key (the model for slide 1) |
+| 1 | Reading | "Please make a travel guide for us!" (the comic) | The map sheet: ten places, the ocean and the three neighbour states named; coast blue, forest green, mountains brown, desert yellow (the model for slide 1) |
 | 2 | Vocabulary | "Which places do you choose for us?" | Slide 1: the map with San Francisco and three places, the route and the agency's name; slide 2: five useful facts |
 | 3 | Mediation | Thomas sends German information about San Francisco | Slide 3: San Francisco, in English, with advice |
 | 4 | Charts | "How do we spend $6,000?" | Slide 7: the budget as a chart with a description (sample prices given) |
@@ -45,16 +47,18 @@ Each week opens with a short message from the Beckers that asks for the next pie
 
 ## The comic
 
-A six-frame comic opens the unit; the speech bubbles are set in code, a different text for each level. A suggested beat sheet:
+Six panels open the unit (worksheet 1). The speech bubbles are in the pictures, one version for each level:
 
-1. The Beckers at their kitchen table in Germany, a laptop open: "California! But where?"
-2. Anna with the budget, Thomas with his camera, Lena with her phone, Ben with a sandwich.
-3. They find your agency online: a small office in San Francisco.
-4. Their message arrives on your iPad.
-5. You pin a map of California to the wall.
-6. "We come to your agency in week 9."
+1. A rainy day at home in Germany: Lena wants sun and a big city, Ben bears and burgers.
+2. The kitchen: Thomas at the laptop ("Kalifornien!"), Anna with the money: $6,000 for 14 days.
+3. "Let's go to California!"
+4. San Francisco, the Golden Gate behind them: "California is so big! Where do we start?" Lena: no long drives.
+5. "Look! A travel agency!"
+6. At your desk: "Hello! We are the Beckers. Can you help us? Please make a travel guide for us!"
 
-An extra frame after the finale: the family in California, holding your guide.
+After the comic: the four Beckers with what they want, then "Your job": You are a travel agent in San Francisco. Make a travel guide for the Beckers!
+
+Still to make: a frame after the finale, the family in California with your guide.
 
 ## The finale: the Travel Fair
 

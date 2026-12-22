@@ -7,11 +7,15 @@
  * task.starters  = ["In my opinion, …"]        G-Kurs: tap to add a sentence starter
  * task.box       = ["quiet", "break"]          optional word box (tap to add)
  * task.counted   = false for the optional Challenge
+ * task.questions = [{ q, hint? }]             answers in full sentences: one
+ *                  box per question, done when each has `task.minEach`
+ *                  words (default 4); the hint is the box's placeholder
  */
 
 import { el, countWords } from "./util.js";
 
 export function createWrite(task, ctx) {
+  if (task.questions) return createAnswers(task, ctx);
   const state = ctx.state ?? { text: "" };
   const wrap = el("div.kit-write");
 
@@ -73,5 +77,48 @@ export function createWrite(task, ctx) {
   }
 
   paintCount();
+  return wrap;
+}
+
+/** Questions, each with its own box: "Answer in full sentences." */
+function createAnswers(task, ctx) {
+  const state = ctx.state ?? { a: [] };
+  const minEach = task.minEach ?? 4;
+  const wrap = el("div.kit-write.kit-answers");
+  const label = el("span.kit-count__label", { "aria-live": "polite" });
+  const counter = el("div.kit-count.is-free", {}, label);
+
+  const areas = task.questions.map((item, i) => {
+    const area = el("textarea.kit-write__area.kit-answers__area", {
+      rows: "2", spellcheck: "true", autocapitalize: "sentences",
+      placeholder: item.hint ?? "Write a full sentence …", "aria-label": item.q,
+    });
+    area.value = state.a[i] ?? "";
+    area.addEventListener("input", () => {
+      state.a[i] = area.value;
+      push();
+    });
+    wrap.append(el("label.kit-answers__item", {}, el("span.kit-answers__q", { text: item.q }), el("span.kit-write__paper", {}, area)));
+    return area;
+  });
+  wrap.append(counter);
+
+  function changed() {
+    const counts = areas.map((a) => countWords(a.value));
+    const n = counts.reduce((x, y) => x + y, 0);
+    label.textContent = `${n} words`;
+    counter.classList.toggle("is-reached", counts.every((c) => c >= minEach));
+    return { counts, n };
+  }
+
+  function push() {
+    const { counts, n } = changed();
+    ctx.update(state, {
+      done: counts.every((c) => c >= minEach),
+      words: n,
+      items: task.questions.map((item, i) => ({ label: item.q, answer: (state.a[i] ?? "").trim(), own: true })),
+    });
+  }
+  changed();
   return wrap;
 }

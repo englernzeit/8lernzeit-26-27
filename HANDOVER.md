@@ -322,21 +322,37 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   show the old "coming soon" page. `system: 2` on a unit adds "Week N" to its
   cards on the unit page.
 - **A week's data:** one module in `js/data/lessons/` with `levels.start`,
-  `levels.g`, `levels.e`. Each level has `message`, `family`, `example`,
-  `steps` (three arrays of cards), `doneWhen` and `canDo`. Every task has an
-  `id`, a `type` from the kit and `help` (three tiers).
+  `levels.g`, `levels.e`. Each level has `message` (week 1: `comic`,
+  `family`, `job`), `example`, `steps` (three arrays of cards), `doneWhen`
+  and an optional `canDo`. Every task has an `id`, a `type` from the kit and
+  `help` (three tiers).
+- **Week 1 follows the teacher's worksheets page for page**
+  (`Instructions Unit 3/Woche1_Reading_*.pdf`, kept out of git): worksheet 1
+  = Message, worksheet 2 = the story in Step 1, worksheet 3 = the tasks in
+  Steps 1 and 2, worksheet 4 = the map in Step 3. Texts and tasks are as
+  printed; the pictures are cut from the worksheets into
+  `assets/images/unit3/week1/` (the comic per level, six panels each).
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
   German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
 - **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
   `ctx.update(state, result)`), registered in `js/kit/index.js`. New for this
-  project: `map-pins` (names onto the California map), `done-when` (the
-  week's three ticks) and `family` (the Beckers). The map outline is generated
-  from Natural Earth (public domain) into `js/kit/californiaMap.js`.
+  project: `map-pins` (names onto the California map; also slots for the
+  ocean and the states, names already given, MEXICO and a compass, as on the
+  teacher's map sheet), `done-when` (the week's three ticks), `family` (the
+  Beckers), `comic` (six panels, tap one to see it large), `story` (a text
+  with pictures and numbered messages; it also opens behind "Show the
+  text") and `find` (copy the words from the text; right if they contain a
+  key word). Extended: `choice` (`cols`; `open` = no right answer, no
+  Check), `true-false` (`notInText`; `withMessage` = the proof is a message
+  number) and `write` (`questions` = one box per question). The map
+  outline is generated from Natural Earth (public domain) into
+  `js/kit/californiaMap.js`.
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
-- **PDFs:** `js/utils/lessonPdf.js`. The teacher's PDF (answers, the ticks,
-  then the Lernzeitplan for all nine weeks on page 2) and the empty A4 map the
-  students colour by hand (`buildMapPdf`).
+- **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
+  ticks, then the Lernzeitplan for all nine weeks on page 2). The student's
+  own map is the teacher's map page for the level, cut from the worksheets
+  into `assets/pdf/unit3/week1-map-{start,g,e}.pdf` ("Download your map").
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -348,5 +364,6 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Week 1 (Reading) is built. The Week 1 texts are drafts: the facts about the
-ten places should be checked before class.
+Week 1 (Reading) is built from the teacher's worksheets. While the unit is
+locked, nothing links to its pictures and PDFs for students, but the files
+are on the public site.
