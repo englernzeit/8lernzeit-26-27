@@ -134,6 +134,9 @@ export const UNITS = [
       "speaking",
       "presentation",
     ),
+    // Still being built: locked for students, open in the teacher's preview.
+    locked: true,
+    preview: true,
   },
   {
     id: "deep-south",
@@ -149,6 +152,26 @@ export const UNITS = [
     locked: true,
   },
 ];
+
+/**
+ * Teacher preview. A unit marked `preview` stays locked ("Coming soon") for
+ * students, but opens on a device where the teacher has visited #/preview
+ * (#/preview/off closes it again). The switch lives in this device's
+ * localStorage only, so the students' iPads never see an unfinished unit.
+ */
+export const PREVIEW_KEY = "explorer:preview";
+
+export function previewOn() {
+  try {
+    return localStorage.getItem(PREVIEW_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+if (previewOn()) {
+  for (const unit of UNITS) if (unit.preview) unit.locked = false;
+}
 
 /** @param {string} id */
 export function getUnit(id) {

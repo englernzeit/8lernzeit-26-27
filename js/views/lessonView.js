@@ -78,6 +78,11 @@ function stamp(arc) {
 export function renderLessonView(root, unitId, sectionId) {
   const lesson = LESSONS[`${unitId}/${sectionId}`];
   root.innerHTML = "";
+  // a locked unit (not in the teacher's preview) bounces back to the map
+  if (getUnit(unitId)?.locked) {
+    window.location.hash = "/";
+    return;
+  }
   if (!lesson) {
     window.location.hash = `/unit/${unitId}`;
     return;

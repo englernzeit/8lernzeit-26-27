@@ -341,5 +341,12 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
 
+- **Hidden from students while it is built:** Unit 3 is `locked: true,
+  preview: true` in `js/data/units.js`. Students see "Coming soon", and a
+  direct link bounces to the map. The teacher opens `#/preview` once on a
+  device to see the unit there, and `#/preview/off` to close it (a flag in
+  that device's localStorage, `explorer:preview`). To release the unit,
+  delete both lines.
+
 Week 1 (Reading) is built. The Week 1 texts are drafts: the facts about the
 ten places should be checked before class.
