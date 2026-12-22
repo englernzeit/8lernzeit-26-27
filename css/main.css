@@ -16,8 +16,10 @@
 @import url("components/wordmaster.css");
 @import url("components/picturevocab.css");
 @import url("components/blogpost.css");
+@import url("components/kit.css");
 
 /* Views */
 @import url("views/map.css");
 @import url("views/unit.css");
 @import url("views/section.css");
+@import url("views/lesson.css");

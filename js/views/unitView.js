@@ -34,6 +34,12 @@ const COMPETENCE_ICONS = {
   // Mediation: two voices, and the exchange between them.
   mediation:
     "M5 9h15v11h-9l-4 4v-4H5zM39 9H24v11h9l4 4v-4h2zM12 31h20M15 28l-3 3 3 3M29 28l3 3-3 3",
+  // Charts: bars on a baseline, one rising line.
+  charts:
+    "M8 36h28M12 36V24M20 36V17M28 36V27M11 20l8-7 8 6 8-9",
+  // Presentation: a screen on a stand, a pointer.
+  presentation:
+    "M8 9h28v18H8zM22 27v7M15 38l7-4 7 4M14 21l5-5 4 4 7-7",
 };
 
 /**
@@ -111,6 +117,14 @@ function buildCompetenceCard(unit, section) {
   label.className = "comp-card__label";
   label.textContent = section.label;
   card.appendChild(label);
+
+  // A project unit runs one competence per week: the week is the order
+  if (unit.system === 2) {
+    const week = document.createElement("span");
+    week.className = "comp-card__week";
+    week.textContent = `Week ${unit.sections.indexOf(section) + 1}`;
+    card.prepend(week);
+  }
 
   card.addEventListener("click", () => {
     window.location.hash = `/unit/${unit.id}/${section.id}`;

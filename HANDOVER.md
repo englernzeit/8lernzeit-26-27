@@ -295,6 +295,11 @@ this one's lit island at night). Nothing visual should be copied between them.
 When you touch shared component CSS, check it still obeys this project's
 `DESIGN-SYSTEM.md`.
 
+Since 22 Dec 2026 there is one deliberate exception: the new-system week pages
+(Unit 3 on, section 12) take Klasse 9's page *structure* and widget kit, by the
+teacher's decision. The look is still this project's own: the files were
+copied and redrawn in night, glass and light, not shared.
+
 ## 11. House style
 
 - Comments explain **why**, not what. Match the density and voice of the file
@@ -304,3 +309,37 @@ When you touch shared component CSS, check it still obeys this project's
 - German help text (`help:`) is for the learner; English is the task language.
 - Commit messages: a short subject, then prose explaining the reasoning, then
   `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
+
+## 12. New-system pages (Unit 3 on)
+
+Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
+`docs/units/california/story.md`). Its weeks are not competence pages but
+**lesson pages**, one per week, built on the engine from Klasse 9:
+
+- **Routing:** `js/app.js` renders `renderLessonView` when
+  `LESSONS["<unit>/<section>"]` exists (`js/data/lessons/index.js`), and the
+  old `renderSectionView` otherwise, so weeks that are not built yet still
+  show the old "coming soon" page. `system: 2` on a unit adds "Week N" to its
+  cards on the unit page.
+- **A week's data:** one module in `js/data/lessons/` with `levels.start`,
+  `levels.g`, `levels.e`. Each level has `message`, `family`, `example`,
+  `steps` (three arrays of cards), `doneWhen` and `canDo`. Every task has an
+  `id`, a `type` from the kit and `help` (three tiers).
+- **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
+  German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
+- **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
+  `ctx.update(state, result)`), registered in `js/kit/index.js`. New for this
+  project: `map-pins` (names onto the California map), `done-when` (the
+  week's three ticks) and `family` (the Beckers). The map outline is generated
+  from Natural Earth (public domain) into `js/kit/californiaMap.js`.
+- **Stored:** `explorer:level` (Start / G / E, chosen once) and
+  `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
+- **PDFs:** `js/utils/lessonPdf.js`. The teacher's PDF (answers, the ticks,
+  then the Lernzeitplan for all nine weeks on page 2) and the empty A4 map the
+  students colour by hand (`buildMapPdf`).
+- **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
+  body of each card without overflow (the text panels scroll on purpose),
+  a Check with a wrong answer, Help, Show the text, both PDFs.
+
+Week 1 (Reading) is built. The Week 1 texts are drafts: the facts about the
+ten places should be checked before class.

@@ -43,6 +43,14 @@ const COMPETENCES = [
  */
 const MEDIATION = { id: "mediation", label: "Mediation" };
 
+/**
+ * Unit 3 is a nine-week project (Instructions Unit 3.md): two weeks have
+ * no competence page of the old seven — reading charts, and the
+ * presentation at the Travel Fair.
+ */
+const CHARTS = { id: "charts", label: "Charts" };
+const PRESENTATION = { id: "presentation", label: "Presentation" };
+
 const competenceSections = (...first) => [
   ...first.map((id) => COMPETENCES.find((c) => c.id === id)),
   ...COMPETENCES.filter((c) => !first.includes(c.id)),
@@ -57,7 +65,7 @@ const competenceSections = (...first) => [
  */
 const plannedSections = (...ids) =>
   ids.map((id) => {
-    const found = [...COMPETENCES, MEDIATION].find((c) => c.id === id);
+    const found = [...COMPETENCES, MEDIATION, CHARTS, PRESENTATION].find((c) => c.id === id);
     if (!found) throw new Error(`units.js: unknown competence id "${id}"`);
     return found;
   });
@@ -111,8 +119,21 @@ export const UNITS = [
     pin: "assets/svg/pin-03.svg",
     pinPos: { x: 38, y: 70 },
     cardPos: { x: 42.0, y: 35.4 },
-    sections: competenceSections(),
-    locked: true,
+    // The new system (Klasse 9's Part B, in this project's look): one week
+    // per page, the Beckers' travel guide. The order is the teacher's
+    // (22 Dec 2026): one competence per week, week 1 first.
+    system: 2,
+    sections: plannedSections(
+      "reading",
+      "vocabulary",
+      "mediation",
+      "charts",
+      "grammar",
+      "listening",
+      "writing",
+      "speaking",
+      "presentation",
+    ),
   },
   {
     id: "deep-south",

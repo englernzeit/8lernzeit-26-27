@@ -143,3 +143,10 @@
     flex: 1 1 8rem;
   }
 }
+
+/* A project unit (Unit 3 on): the week above the competence, in the
+   handwritten voice the DS keeps for step numbers (§8) */
+.comp-card__week {
+  font: 600 1.2rem/1 var(--font-script);
+  color: var(--tint-text);
+}

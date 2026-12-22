@@ -1,0 +1,1115 @@
+/* ============================================================
+   New-system pages (Unit 3 on): Klasse 9's lesson page, built in this
+   project's own world — night, water, glass and light (DESIGN-SYSTEM.md
+   §1–§9, and "New-system pages" at the end).
+
+   Product:   a nine-week project: an 8th grader, alone on an iPad for
+              60 minutes a week, builds a California travel guide for
+              the Becker family and hands the teacher a PDF
+   Character: calm, warm, a little cinematic
+   World:     the night island — the unit's own stretch of it (Unit 3:
+              the coastal highway) under a dark glass page
+   Moments:   the California map drawn in light: a lit coast and warm
+              town lights; the stamp that lands on a finished task
+   Signature: the ring of light marks everything finished
+
+   Taken from Klasse 9: one card at a time; Back · Check · Next always in
+   the same place; the one thing to do next is the one lit key; what the
+   student presses is a raised key that sinks in (components/kit.css).
+   Navigation and text stay flat. Text is always light on dark (§8).
+   Design pass guided by unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   ============================================================ */
+
+.lesson,
+.lpick {
+  --sheet: rgba(11, 21, 38, 0.82);
+  --raise: rgba(28, 48, 80, 0.5); /* a panel inside the card */
+  --sink: rgba(7, 14, 26, 0.45); /* the reading panel */
+  --line: rgba(185, 201, 218, 0.12);
+  --line-2: rgba(185, 201, 218, 0.22);
+  --text-bright: #f6f8fb; /* titles, names */
+  --text: #e7ecf4; /* primary */
+  --text-2: #b9c9da; /* secondary */
+  --text-3: #8ea3ba; /* muted, meta only */
+  --wrong: #f28b82;
+  --lamp: #f5cf8a; /* warm light: the towns on the map */
+
+  /* the unit's hue, set per unit below */
+  --accent: var(--unit3);
+  --accent-rgb: var(--unit3-rgb);
+  --accent-text: var(--unit3-text);
+
+  --display: var(--font-display);
+  --ui: var(--font-ui);
+  --hand: var(--font-script);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: var(--ui);
+  font-size: 16px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lesson--u3 {
+  --accent: var(--unit3);
+  --accent-rgb: var(--unit3-rgb);
+  --accent-text: var(--unit3-text);
+  --scene: url("../../assets/images/unit3/coast-road.jpg");
+}
+
+.lesson--u4 {
+  --accent: var(--unit4);
+  --accent-rgb: var(--unit4-rgb);
+  --accent-text: var(--unit4-text);
+}
+
+/* The ground: the unit's stretch of the island, deep under the water */
+.lesson {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(7, 14, 26, 0.55), rgba(7, 14, 26, 0.7)),
+    var(--scene, none) center 35% / cover,
+    var(--navy-deepest);
+}
+
+.lesson [hidden] {
+  display: none !important;
+}
+
+.lesson :focus-visible,
+.lpick :focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.licon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Header: quiet chrome over the water ----------------------------- */
+
+.lhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 32px 0 24px;
+  color: var(--text);
+}
+
+.lhead__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 44px;
+  padding: 0 8px 0 0;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--text-2);
+  transition: color 0.15s var(--ease);
+}
+
+/* the week's name, and under it in the hand: which week, which skill */
+.lhead__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 0 4px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 24px;
+  white-space: nowrap;
+  color: var(--text-bright);
+}
+
+.lhead__sub {
+  font-family: var(--hand);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 18px;
+  color: var(--accent-text);
+}
+
+.lpath {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.lpath__slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 6px;
+  font-size: 14px;
+  color: var(--text-3);
+  white-space: nowrap;
+  transition: color 0.15s var(--ease);
+}
+
+.lpath__slot:active {
+  transform: none;
+}
+
+.lpath__slot.is-current,
+.lpath__slot.is-done {
+  color: var(--text);
+}
+
+/* where you are: a short line of light under the slot */
+.lpath__slot.is-current::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
+}
+
+.lpath__mark {
+  display: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
+}
+
+.lpath__mark svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.lpath__slot.is-done .lpath__mark {
+  display: block;
+}
+
+.lhead__open {
+  margin: 0 0 0 8px;
+  font-size: 14px;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lhead__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--text-2);
+  transition: color 0.15s var(--ease);
+}
+
+.lhead__pdf {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+
+@media (hover: hover) {
+  .lhead__back:hover,
+  .lhead__icon:hover,
+  .lpath__slot:hover {
+    color: var(--text);
+  }
+}
+
+/* --- The sheet: one pane of dark glass over the water ---------------- */
+
+.lsheet {
+  position: absolute;
+  top: 68px;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  border-radius: 20px;
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(var(--accent-rgb), 0.18),
+    0 16px 48px rgba(7, 14, 26, 0.55);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lsheet {
+    background: rgba(11, 21, 38, 0.94);
+  }
+}
+
+/* --- Cards: one at a time --------------------------------------------- */
+
+.lcard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 44px 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(24px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+
+.lcard.is-before {
+  transform: translateX(-24px);
+}
+
+.lcard.is-current {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s;
+}
+
+.lcard__main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lcard__head {
+  flex: none;
+  max-width: calc(100% - 148px); /* the stamp lands top right */
+  margin-bottom: 20px;
+}
+
+.lcard__title {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 36px;
+  color: var(--text-bright);
+}
+
+.lcard__extra {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.lcard__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+
+.lcard__intro p {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-2);
+}
+
+.lcard__intro .lcard__de {
+  flex-basis: 100%;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+
+/* German on tap (G-Kurs): a quiet text button with a finger-sized target */
+.lcard__de-btn {
+  position: relative;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--accent-text);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.lcard__de-btn::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+
+/* Tools in the head: Help, Show the text */
+.lcard__head.has-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: center;
+}
+
+.lcard__head.has-tool > * {
+  grid-column: 1;
+}
+
+.lcard__head.has-tool > .lcard__tools {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.lcard__tools {
+  display: flex;
+  gap: 8px;
+}
+
+.lcard__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.lcard__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* room for the keys' glow inside the scroll box */
+  margin: -12px -12px 0;
+  padding: 12px 12px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lcard__body > * {
+  flex: none;
+}
+
+/* what to do on your own map after the task */
+.lcard__after {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.28);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+}
+
+.lcard__after .licon {
+  margin-top: 3px;
+  color: var(--accent-text);
+}
+
+.lcard__after-de {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+/* The bottom bar: Back (flat) · result + Check · Next (the keys) */
+.lcard__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 24px;
+}
+
+.lcard__gap {
+  flex: 1;
+}
+
+.lcard__back.is-hidden {
+  visibility: hidden;
+}
+
+.lbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lbtn--quiet {
+  height: 48px;
+  padding: 0 12px 0 4px;
+  background: none;
+  box-shadow: none;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.lbtn--quiet:active {
+  transform: none;
+}
+
+/* --- The stamp: lands when a task is finished, drawn in light -------- */
+
+.lstamp {
+  position: absolute;
+  top: 14px;
+  right: 36px;
+  width: 112px;
+  height: 112px;
+  color: var(--accent-text);
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.55));
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-12deg) scale(1.15);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.lstamp.is-stamped {
+  opacity: 0.92;
+  transform: rotate(-12deg) scale(1);
+}
+
+.lstamp text {
+  fill: currentColor;
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Message: the Beckers' note and the sentence the unit is about ---- */
+
+.msg {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.msg__note {
+  padding: 24px 28px 20px;
+  border-radius: 16px;
+  background: var(--raise);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px var(--line);
+  font-family: var(--hand);
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--text);
+}
+
+.msg__hello {
+  margin-bottom: 8px;
+  font-size: 28px;
+  color: var(--accent-text);
+}
+
+.msg__p + .msg__p {
+  margin-top: 10px;
+}
+
+.msg__sign {
+  margin-top: 14px;
+  text-align: right;
+  color: var(--text-2);
+}
+
+.msg__phrase {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 40px;
+  color: var(--text-bright);
+}
+
+.msg__de {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+
+.msg__de--note {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* --- Example: the started map, and the empty one to download ---------- */
+
+.ex {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.ex .kit-map {
+  min-height: 0;
+}
+
+.ex__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ex__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.ex__notes li {
+  display: flex;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.ex__ring {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.ex__ring svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.ex__de {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.ex__sheet-intro {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.ex__sheet {
+  align-self: flex-start;
+  height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+/* --- Read: the article on a sunken panel ------------------------------ */
+
+.lcard--input .lcard__main {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 36px;
+}
+
+.lcard--input .lcard__head {
+  max-width: none;
+}
+
+.lclip {
+  position: relative;
+  min-height: 0;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: var(--sink);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 8px rgba(3, 8, 16, 0.4);
+}
+
+/* Show the text: the article beside the task (480 px: the longest line fits) */
+.lcard__main.is-text-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 28px;
+}
+
+.lcard__main.is-text-open > .lcard__head {
+  grid-column: 1 / -1;
+}
+
+.lcard__main.is-text-open > .lcard__body {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.lcard__pane {
+  grid-column: 2;
+  grid-row: 2;
+  margin-bottom: 8px;
+  animation: lpane-in 0.3s var(--ease);
+}
+
+.lcard__pane .kit-text {
+  padding: 20px 20px 24px 4px;
+}
+
+.lcard__pane .kit-text__mast {
+  display: none;
+}
+
+.lcard__pane .kit-text__headline,
+.lcard__pane .kit-text__standfirst {
+  margin-left: 32px;
+}
+
+.lcard__pane .kit-text__headline {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.lcard__pane .kit-text__line {
+  grid-template-columns: 32px minmax(0, 1fr);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.is-text-open .kit-tf__item {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.is-text-open .kit-tf__s {
+  flex-basis: 100%;
+}
+
+.is-text-open .kit-stamp {
+  width: 76px;
+}
+
+.is-text-open .kit-choice {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.is-text-open .kit-choice__q {
+  min-height: 0;
+}
+
+.is-text-open .kit-choice__opts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.is-text-open .kit-match__cols {
+  gap: 16px;
+}
+
+@keyframes lpane-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* --- Help: three taps, a note over the card ---------------------------- */
+
+.lhelp {
+  position: absolute;
+  top: 104px;
+  right: 36px;
+  z-index: 5;
+  width: 360px;
+  max-height: calc(100% - 200px);
+  overflow-y: auto;
+  padding: 20px 20px 16px;
+  border-radius: 16px;
+  background: rgba(24, 42, 68, 0.97);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(var(--accent-rgb), 0.45),
+    0 16px 48px rgba(7, 14, 26, 0.6);
+  animation: lhelp-in 0.25s var(--ease);
+}
+
+.lhelp__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.lhelp__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0 32px 0 0;
+  list-style: none;
+}
+
+.lhelp__tier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.lhelp__label {
+  font-family: var(--hand);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--accent-text);
+}
+
+.lhelp__more {
+  margin-top: 14px;
+  height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lhelp__more:active {
+  transform: none;
+}
+
+@keyframes lhelp-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* --- Done ---------------------------------------------------------- */
+
+.done {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: start;
+}
+
+.done .lcard__head {
+  max-width: none;
+}
+
+.done__right {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.done__note {
+  margin-bottom: 24px;
+  padding: 16px 20px 18px;
+  border-radius: 16px;
+  background: var(--raise);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px var(--line);
+}
+
+.done__open-head {
+  margin-bottom: 8px;
+  font-family: var(--hand);
+  font-size: 22px;
+  line-height: 26px;
+  color: var(--accent-text);
+}
+
+.done__open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.done__open li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.done__slot {
+  flex: none;
+  color: var(--text-3);
+}
+
+.done__name-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.done__name {
+  height: 48px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+
+.done__name.is-missing {
+  box-shadow: inset 0 0 0 2px rgba(242, 139, 130, 0.8);
+}
+
+.done__pdf {
+  align-self: stretch;
+}
+
+/* --- The course picker ---------------------------------------------- */
+
+.lpick {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7, 14, 26, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lpick__sheet {
+  width: min(720px, 100%);
+  padding: 36px 40px 28px;
+  border-radius: 20px;
+  background: rgba(14, 26, 44, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(var(--accent-rgb), 0.3),
+    0 16px 48px rgba(7, 14, 26, 0.6);
+}
+
+.lpick__title {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 38px;
+  color: var(--text-bright);
+}
+
+.lpick__de {
+  margin-bottom: 24px;
+  font-size: 16px;
+  color: var(--text-2);
+}
+
+.lpick__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lpick__opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 20px;
+  text-align: left;
+}
+
+.lpick__name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.lpick__descr {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.lpick__close {
+  margin-top: 16px;
+}
+
+/* --- Portrait iPad (768 × 1024) ---------------------------------------- */
+
+@media (orientation: portrait) {
+  .lhead {
+    gap: 8px;
+    padding: 0 16px;
+  }
+
+  .lhead__back span,
+  .lhead__sub {
+    display: none;
+  }
+
+  .lpath__slot:not(.is-current) .lpath__label {
+    display: none;
+  }
+
+  .lpath__slot:not(.is-done):not(.is-current)::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+
+  .lcard {
+    padding: 28px 28px 0;
+  }
+
+  .msg,
+  .ex {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
+  }
+
+  /* the map takes what the notes leave */
+  .ex {
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+  }
+
+  /* notes on the left, the empty map to download on the right */
+  .ex__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    row-gap: 8px;
+    align-items: end;
+  }
+
+  .ex__notes {
+    grid-row: 1 / span 2;
+  }
+
+  .ex__notes {
+    margin: 0;
+  }
+
+  .lcard--input .lcard__main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .lcard__head.has-tool {
+    display: block;
+  }
+
+  .lcard__tools {
+    margin-top: 12px;
+  }
+
+  .lcard__main.is-text-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .lcard__main.is-text-open > .lcard__body {
+    grid-row: 3;
+  }
+
+  .lcard__pane {
+    grid-column: 1;
+    margin-bottom: 16px;
+    animation-name: lpane-down;
+  }
+
+  .is-text-open .kit-stamp {
+    width: 84px;
+  }
+
+  .lhelp {
+    top: 150px;
+    left: 28px;
+    right: 28px;
+    width: auto;
+  }
+
+  .done {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .done__right {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: end;
+  }
+
+  .done__note {
+    grid-column: 1 / -1;
+  }
+
+  .done__name-wrap {
+    margin-bottom: 0;
+  }
+
+  .lpick__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes lpane-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcard,
+  .lcard.is-current,
+  .lstamp {
+    transition: none;
+  }
+
+  .lcard__pane,
+  .lhelp {
+    animation: none;
+  }
+}

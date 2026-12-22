@@ -8,6 +8,11 @@
 > Проект 9-го класса (`9_lernzeit_26-27`) использует акварельный
 > «дневник путешественника». Здесь — **другой мир**: ночь, вода, стекло
 > и свет. Движок общий, визуальный язык — нет. Не смешивать.
+>
+> From Unit 3 on, the week pages use the Klasse 9 page engine and its
+> structure (one card at a time, Back · Check · Next) by the teacher's
+> decision of 22 Dec 2026, drawn in this world's night, glass and light.
+> See "New-system pages" at the end.
 
 ---
 
@@ -231,3 +236,47 @@
 Страница компетенции держит свою локальную подпалитру `--j-*`
 (см. [css/views/section.css](css/views/section.css)) — она тоже выведена
 из §2 и меняется там же, одним блоком.
+
+---
+
+## New-system pages (Unit 3 on)
+
+Unit 3 ("A travel guide for the Beckers") is the first unit built as a
+nine-week project. Its week pages are new-system pages: the teacher chose to
+"keep the class 8 personality, but take the best from class 9". The structure
+comes from Klasse 9; every colour, light and material comes from this document.
+
+**From Klasse 9 (structure):** one card fills the screen and fits an iPad
+(1024×768 and 768×1024) without scrolling the page; the bar at the bottom is
+always Back · Check · Next; exactly one key in a bar is lit, the thing to do
+next; pressables are raised keys that sink; what you type into is a well; a
+stamp lands on a finished task; Help opens a note in three tiers (hint, more
+help, example); "Show the text" opens the reading text beside a task.
+
+**From this project (look):**
+- The ground is the unit's stretch of the island at night (Unit 3: the coast
+  road, `assets/images/unit3/coast-road.jpg`) under a navy veil, and the card
+  is one pane of dark glass over it (§5), with a hairline in the unit colour.
+- Text is light on dark, in three roles: `--text`, `--text-2`, `--text-3`.
+- The unit colour (§2) is the only loud colour. It lights the current place in
+  the path, a chosen answer (a ring and a glow, never a flat fill), the lit key
+  and the stamp. A wrong answer after Check is a soft red (`--wrong`).
+- **Keys:** dark glass, `#223a5c` to `#1a2e4b`, a lit top edge, radius 14,
+  sinking 2 px when pressed. The lit key is the unit colour with navy text.
+- **Wells:** `rgba(7,14,26,.55)`, an inner shadow and a line of light in the
+  unit colour along the bottom.
+- **Signature, the ring of light:** everything finished gets a ring in
+  `--accent-text`: the path slots, the ticks, right answers, the stamp.
+- **Moment, the map in light:** the California map is drawn from Natural Earth
+  data (public domain) as a lit coastline over dark land; the towns are warm
+  lights (`--lamp: #f5cf8a`), the only warm colour on the page. Zones are
+  translucent: coast blue, mountains grey-blue, desert amber, forest green.
+- Type: Playfair Display 600 for titles, Inter for the interface and the
+  tasks, Caveat for the human voice only (the Beckers' message and questions,
+  the week line, the heads of groups and keys).
+- Motion: presses and choices only, 150 ms, one easing; the stamp is the one
+  entrance. Reduced motion turns it all off.
+
+Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
+widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),
+CC BY 4.0.
