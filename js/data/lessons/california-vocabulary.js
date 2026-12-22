@@ -331,10 +331,11 @@ const START = {
         ],
       },
       routeTask({
-        intro: "Tap your three places in the order of your trip. Write the hours from San Francisco.",
-        introDe: "Tippe deine drei Orte in der Reihenfolge deiner Reise an. Schreib die Stunden ab San Francisco dazu.",
-        after: "Now your route map: circle the places, draw the route, write your agency’s name. A photo of it goes on slide 1.",
-        afterDe: "Jetzt deine Routenkarte: Kreise die Orte ein, zeichne die Route, schreib den Namen deines Reisebüros dazu. Ein Foto davon kommt auf Folie 1.",
+        intro: "Tap your three places in order. Write the hours from San Francisco.",
+        introDe: "Tippe deine drei Orte der Reihe nach an. Schreib die Stunden dazu.",
+        // the route map says itself what to do on it (circle, draw, name)
+        after: "Now draw your route on the route map. A photo of it goes on slide 1.",
+        afterDe: "Jetzt zeichnest du die Route auf die Routenkarte. Ein Foto davon kommt auf Folie 1.",
         help: [
           "The hours are in Bruno’s tips, under each place.",
           "Tap a place again to take it out of your route.",

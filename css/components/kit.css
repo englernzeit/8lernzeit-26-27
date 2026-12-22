@@ -1938,17 +1938,10 @@
   min-width: 0;
 }
 
-.kit-route__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-}
-
 .kit-route__agency {
-  flex: 1;
-  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--display);
   font-weight: 600;
   font-size: 22px;
@@ -1967,7 +1960,7 @@
   grid-template-columns: 28px minmax(0, 1fr) auto;
   column-gap: 12px;
   align-items: center;
-  min-height: 52px;
+  min-height: 48px;
   padding-right: 30px; /* room for the mark after Check */
   border-bottom: 1px solid var(--line);
 }
@@ -2029,7 +2022,6 @@
 
 .kit-route__again {
   flex: none;
-  margin-left: auto;
 }
 
 /* --- slides: the Example's slides, white like a presentation app's ------ */

@@ -573,6 +573,14 @@
   margin-top: 16px;
 }
 
+/* the route: the map is as tall as the card allows, so it never needs half
+   the width; the table and the note under it get the rest */
+@media (orientation: landscape) {
+  .lcard--map-pins .lcard__body:has(.kit-map--route) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
 .lcard--map-pins .lcard__after-t {
   flex-basis: calc(100% - 36px);
 }
@@ -1184,6 +1192,25 @@
   /* the route: the table beside the map, the note across the bottom */
   .lcard--map-pins .kit-route {
     align-self: start;
+  }
+
+  /* the column is narrow here, the card tall: each stop on two lines, the
+     place, then its hours, so a long name never runs under the box */
+  .lcard--map-pins .kit-route__row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    row-gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .lcard--map-pins .kit-route__h {
+    grid-column: 2;
+  }
+
+  .lcard--map-pins .kit-route__row > .kit-mark {
+    top: auto;
+    bottom: 20px;
+    margin-top: 0;
   }
 
 

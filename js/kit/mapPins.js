@@ -400,6 +400,9 @@ function routeMap(task, ctx) {
     push();
     return r;
   });
+  // "Start again" sits in the bottom bar with Check, so the column beside
+  // the map keeps its room for the table and the note under it
+  check.prepend(again);
 
   function changed() {
     marks = false;
@@ -437,8 +440,8 @@ function routeMap(task, ctx) {
     agencyLine.textContent = name;
   });
 
-  // the agency's name and "Start again" share the line above the table
-  const side = el("div.kit-route", {}, el("div.kit-route__top", {}, agencyLine, again), table);
+  // the agency's name above the table, as on the sheet
+  const side = el("div.kit-route", {}, agencyLine, table);
   const wrap = el("div.kit-map.kit-map--route", {}, el("div.kit-map__frame", {}, map.root), side, check);
   draw();
   if (state.checked) {
