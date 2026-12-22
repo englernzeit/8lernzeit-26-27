@@ -513,7 +513,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Message: the comic, the family, your job ------------------------- */
+/* --- Message: the comic, the family, a scene (your job, the week's job) - */
 
 .lcard--comic .lcard__body {
   overflow: hidden; /* the comic fits; a panel opens large on tap */
@@ -524,11 +524,11 @@
 }
 
 .lcard--family .lcard__body,
-.job {
+.scene {
   justify-content: center;
 }
 
-.job {
+.scene {
   gap: 20px;
 }
 
@@ -577,14 +577,14 @@
   flex-basis: calc(100% - 36px);
 }
 
-.job__pics {
+/* two pictures side by side, equally tall (the columns follow their shapes) */
+.scene__pics {
   display: grid;
-  grid-template-columns: minmax(0, 2.33fr) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
 }
 
-.job__pics img {
+.scene__pic {
   display: block;
   width: 100%;
   height: 100%;
@@ -593,15 +593,7 @@
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 12px 28px -12px rgba(3, 8, 16, 0.9);
 }
 
-.job__agent {
-  aspect-ratio: 2080 / 892;
-}
-
-.job__note {
-  aspect-ratio: 1;
-}
-
-.job__phrase {
+.scene__phrase {
   font-family: var(--display);
   font-weight: 600;
   font-size: 26px;
@@ -609,11 +601,29 @@
   color: var(--text-bright);
 }
 
-.job__de {
+.scene__de {
   margin-top: 6px;
   font-size: 15px;
   line-height: 22px;
   color: var(--text-3);
+}
+
+/* what the week makes: the slides, as rings like the Example's notes */
+.scene__result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene__result li {
+  display: flex;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--text);
 }
 
 /* --- Example: the started map, and the empty one to download ---------- */
@@ -627,6 +637,27 @@
 
 .ex .kit-map {
   min-height: 0;
+}
+
+/* slides instead of a map: the two slides side by side, the notes and
+   the route map to download below them */
+.ex--slides {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+}
+
+.ex--slides .ex__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: end;
+}
+
+.ex--slides .ex__notes {
+  grid-row: 1 / span 2;
+  margin: 0;
 }
 
 .ex__side {
@@ -1149,6 +1180,13 @@
   .lcard--map-pins .lcard__after {
     grid-column: 1 / -1;
   }
+
+  /* the route: the table beside the map, the note across the bottom */
+  .lcard--map-pins .kit-route {
+    align-self: start;
+  }
+
+
 
   .lcard__head.has-tool {
     display: block;

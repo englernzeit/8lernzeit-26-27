@@ -281,6 +281,11 @@ help, example); "Show the text" opens the reading text beside a task.
   the week line, the heads of groups and keys).
 - Motion: presses and choices only, 150 ms, one easing; the stamp is the one
   entrance. Reduced motion turns it all off.
+- Week 2 additions: the example slides are white, as in a presentation
+  app, so the student sees what they will really make; the agency sign is
+  the one lit name on the page; in Bruno's tips the two choices for a gap
+  are small keys inside the line (LE), the words a box of chips (G), typing
+  for E. The route on the map is a line of light with numbered rings.
 
 Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
 widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),

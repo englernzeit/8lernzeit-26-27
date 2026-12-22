@@ -4,9 +4,10 @@
  * the slots in the header, answers saved per level, a PDF for the teacher.
  * The week follows the teacher's project format (Instructions Unit 3.md):
  *
- *   Message  the Beckers: the comic, the family, your job (week 1); later
- *            what the Beckers ask for this week
- *   Example  what the result looks like
+ *   Message  the Beckers: cards of three kinds, in the week's order —
+ *            comic, family, scene (pictures + the week's job in one line)
+ *   Example  what the result looks like: a started map (map-pins) or the
+ *            started slides (slides), and the sheet to download
  *   Step 1–3 the three steps, each with Help (hint → more help → example)
  *   Done     "Done when" — three ticks about your own work — and the PDF
  *   Can do   an extra after Done, not counted
@@ -122,6 +123,7 @@ function buildLesson(root, lesson, level) {
   const view = el(`div.lesson.lesson--u${unitInfo?.number ?? 0}`, { "data-level": level });
   const tasks = []; // counted tasks: { id, slot, title }
   const cards = []; // { slot, node, kind, task?, stamp?, back, next }
+  const onEnter = new Map(); // task id → what its widget does when the card opens
   let pos = 0;
 
   /* --- records ------------------------------------------------ */
@@ -132,6 +134,9 @@ function buildLesson(root, lesson, level) {
   function ctxFor(task) {
     return {
       state: records[task.id]?.state ?? null,
+      // another card's saved answers (the route reads the three places)
+      peek: (id) => (id ? records[id]?.state ?? null : null),
+      onEnter: (fn) => onEnter.set(task.id, fn),
       update(state, result) {
         const r = rec(task.id);
         r.state = state;
@@ -286,29 +291,37 @@ function buildLesson(root, lesson, level) {
     addCard(slot, node, main, "show");
   }
 
-  // Message: the Beckers (week 1: the comic, the family, your job)
-  {
-    const m = L.message;
-    showCard("message", m.comic, el("div.lcard__body", {}, KIT.comic(m.comic)), ".lcard--comic");
-    showCard("message", m.family, el("div.lcard__body", {}, KIT.family(m.family)), ".lcard--family");
-    const j = m.job;
-    showCard("message", j, el("div.lcard__body.job", {},
-      el("div.job__pics", {},
-        el("img.job__agent", { src: j.agent.src, alt: j.agent.alt, decoding: "async" }),
-        el("img.job__note", { src: j.note.src, alt: j.note.alt, decoding: "async" })),
-      el("div.job__line", {},
-        el("p.job__phrase", { text: j.phrase }),
-        j.phraseDe && german === "shown" ? el("p.job__de", { lang: "de", text: j.phraseDe }) : null)));
+  // Message: the Beckers, in cards (week 1: the comic, the family, your job)
+  for (const m of L.message) {
+    if (m.type === "comic") {
+      showCard("message", m, el("div.lcard__body", {}, KIT.comic(m)), ".lcard--comic");
+    } else if (m.type === "family") {
+      showCard("message", m, el("div.lcard__body", {}, KIT.family(m)), ".lcard--family");
+    } else {
+      // a scene: two pictures side by side (as tall as each other), the week's job in one line
+      const cols = m.pictures.map((p) => `${(p.w / p.h).toFixed(3)}fr`).join(" ");
+      showCard("message", m, el("div.lcard__body.scene", {},
+        el("div.scene__pics", { style: `grid-template-columns:${cols}` }, m.pictures.map((p) =>
+          el("img.scene__pic", { src: p.src, alt: p.alt, decoding: "async", style: `aspect-ratio:${p.w}/${p.h}` }))),
+        el("div.scene__line", {},
+          el("p.scene__phrase", { text: m.phrase }),
+          m.phraseDe && german === "shown" ? el("p.scene__de", { lang: "de", text: m.phraseDe }) : null,
+          m.result ? el("ul.scene__result", {}, m.result.map((r, i) =>
+            el("li", {}, el("span.ex__ring", { html: RING }), el("span", {}, r,
+              m.resultDe?.[i] && german === "shown" ? el("span.ex__de", { lang: "de", text: m.resultDe[i] }) : null)))) : null)));
+    }
   }
 
-  // Example: the model, and your own map sheet to download
+  // Example: the model, and your own sheet to download
   {
     const x = L.example;
     const notes = el("ul.ex__notes", {}, x.notes.map((n, i) =>
       el("li", {}, el("span.ex__ring", { html: RING }), el("span", {}, n,
         x.notesDe?.[i] && german === "shown" ? el("span.ex__de", { lang: "de", text: x.notesDe[i] }) : null))));
-    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: german === "shown" ? "Your map: / Deine Karte:" : "Your own map:" }), sheetLink("Download your map"));
-    showCard("example", x, el("div.lcard__body.ex", {}, KIT["map-pins"](x, { state: null, update() {} }), side));
+    const sheetIntro = x.sheetIntro ?? (german === "shown" ? "Your map: / Deine Karte:" : "Your own map:");
+    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: sheetIntro }), sheetLink(x.sheet ?? "Download your map"));
+    const model = x.type === "slides" ? KIT.slides(x) : KIT["map-pins"](x, { state: null, update() {} });
+    showCard("example", x, el(`div.lcard__body.ex.ex--${x.type}`, {}, model, side));
   }
 
   // Steps 1–3: a text card shows, every other card is a task
@@ -411,6 +424,8 @@ function buildLesson(root, lesson, level) {
       node.classList.toggle("is-before", k < i);
       node.inert = k !== i;
     });
+    // a widget that reads other cards (the route) looks again
+    if (cards[i].task) onEnter.get(cards[i].task.id)?.();
     // Help notes close when the card changes
     view.querySelectorAll(".lhelp").forEach((n) => (n.hidden = true));
     view.querySelectorAll(".lcard__tool--help").forEach((b) => b.setAttribute("aria-expanded", "false"));

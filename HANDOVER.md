@@ -322,16 +322,33 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   show the old "coming soon" page. `system: 2` on a unit adds "Week N" to its
   cards on the unit page.
 - **A week's data:** one module in `js/data/lessons/` with `levels.start`,
-  `levels.g`, `levels.e`. Each level has `message` (week 1: `comic`,
-  `family`, `job`), `example`, `steps` (three arrays of cards), `doneWhen`
-  and an optional `canDo`. Every task has an `id`, a `type` from the kit and
-  `help` (three tiers).
+  `levels.g`, `levels.e`. Each level has `message` (a list of cards, each
+  `type: "comic" | "family" | "scene"`; a scene = two pictures side by side
+  with their `w`/`h`, a line in big type, optionally the week's `result`),
+  `example` (`type: "map-pins"` = a started map, `type: "slides"` = started
+  slides; both with notes and the sheet to download), `steps` (three arrays
+  of cards), `doneWhen` and an optional `canDo`. Every task has an `id`, a
+  `type` from the kit and `help` (three tiers). What all weeks share (the
+  ten places, the map sheet, the Lernzeitplan) is in
+  `js/data/lessons/california-shared.js`.
+- **One card can read another:** a widget gets `ctx.peek(id)` (another
+  task's saved state) and `ctx.onEnter(fn)` (run when its card opens). The
+  week 2 route uses it to bring in the three places and the agency's name.
 - **Week 1 follows the teacher's worksheets page for page**
   (`Instructions Unit 3/Woche1_Reading_*.pdf`, kept out of git): worksheet 1
   = Message, worksheet 2 = the story in Step 1, worksheet 3 = the tasks in
   Steps 1 and 2, worksheet 4 = the map in Step 3. Texts and tasks are as
   printed; the pictures are cut from the worksheets into
   `assets/images/unit3/week1/` (the comic per level, six panels each).
+- **Week 2 follows its worksheets the same way**
+  (`Woche2_Vocabulary_*.pdf`): worksheet 1 = Step 1 (the pictures on two
+  cards, so they stay big; then "Which word is it?"), worksheet 2 = Step 2
+  (Bruno's tips on two cards of five places; who likes which place),
+  worksheets 3 and 4 = Step 3 (agency, three places, five facts, the route).
+  The Message and the Example are ours: the Beckers at the signpost, and
+  slides 1 and 2 as they will look (`route-example.jpg` = the route sheet
+  with a pen route drawn on). Pictures in `assets/images/unit3/week2/` (the
+  LE sheet has its own Yosemite picture: `tip-yo-bear.jpg`).
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
   German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
 - **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
@@ -347,12 +364,27 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   number) and `write` (`questions` = one box per question). The map
   outline is generated from Natural Earth (public domain) into
   `js/kit/californiaMap.js`.
+  Week 2 added `pictures` (a word under each picture, in groups, the word
+  box to read; right in any case, with or without spaces, plural too),
+  `places` (a place from a picker in each row, a word or a reason beside
+  it; the Check looks for one of the new words), `agency` (name and slogan,
+  seen at once on a lit sign; Start builds the name from idea keys) and
+  `slides` (the Example's white slides). Extended: `gaps` (`rows` = a
+  picture, a place and its drive time per row; `pick` = tap one of two
+  words, as "circle the right word"; typed words count without spaces),
+  `map-pins` (`route` = tap three places in order, the line runs from San
+  Francisco, the hours are checked against Bruno's tips), `write`
+  (`short`, `track` = the new words light up and are counted, `phrase` =
+  "so you should" counted) and `find` (five rows or fewer stand in one
+  column; spaces and hyphens do not count).
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
 - **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
   ticks, then the Lernzeitplan for all nine weeks on page 2). The student's
   own map is the teacher's map page for the level, cut from the worksheets
-  into `assets/pdf/unit3/week1-map-{start,g,e}.pdf` ("Download your map").
+  into `assets/pdf/unit3/week1-map-{start,g,e}.pdf` ("Download your map");
+  week 2's route map likewise into `week2-route-{start,g,e}.pdf` ("Download
+  your route map"). A week names its sheets in `lesson.map`.
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -364,6 +396,6 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Week 1 (Reading) is built from the teacher's worksheets. While the unit is
-locked, nothing links to its pictures and PDFs for students, but the files
-are on the public site.
+Weeks 1 (Reading) and 2 (Vocabulary) are built from the teacher's
+worksheets. While the unit is locked, nothing links to their pictures and
+PDFs for students, but the files are on the public site.

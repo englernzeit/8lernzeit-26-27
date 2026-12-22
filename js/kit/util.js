@@ -63,6 +63,19 @@ export function countWords(text) {
 }
 
 /**
+ * Which of these words does the text use? Any case, a plural -s/-es, a
+ * space or hyphen inside the word or not ("sun cream", "suncream",
+ * "wild animals"). Returns the words found, in the order of the list.
+ */
+export function wordsIn(text, words) {
+  const t = text ?? "";
+  return words.filter((w) => {
+    const body = w.split(/[\s-]+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s-]?");
+    return new RegExp(`(^|[^\\p{L}])${body}(s|es)?(?![\\p{L}])`, "iu").test(t);
+  });
+}
+
+/**
  * Marks (DESIGN-SYSTEM.md §26). Right = the postmark ring, the page's
  * signature for "finished"; wrong = a plain x. TICK is the ring too.
  */

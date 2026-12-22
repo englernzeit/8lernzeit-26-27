@@ -3,7 +3,7 @@
  * The teacher's worksheets, page for page ("Instructions Unit 3/
  * Woche1_Reading_LE|GKurs|EKurs.pdf"; texts and tasks as printed there):
  *
- *   Message  worksheet 1: the comic, the four Beckers, your job
+ *   Message  worksheet 1: the comic, the four Beckers, your job (three cards)
  *   Example  a map that is started: what yours will look like
  *   Step 1   worksheet 2: the story of Bruno + worksheet 3, task 1
  *   Step 2   worksheet 3, tasks 2–4
@@ -14,6 +14,8 @@
  * The result of the week is the student's own map: the teacher's map page
  * for the level (assets/pdf/unit3/week1-map-*.pdf), the template for slide 1.
  */
+
+import { MAP_SHEET, UNIT3_PLAN } from "./california-shared.js";
 
 const IMG = "assets/images/unit3/week1/";
 const img = (name, alt) => ({ src: `${IMG}${name}.jpg`, alt });
@@ -56,6 +58,7 @@ const BUBBLES = {
   ],
 };
 const comic = (level, extra) => ({
+  type: "comic",
   title: "Meet the Beckers",
   panels: COMIC_SCENES.map((scene, i) => img(`comic-${level}-${i + 1}`, `${scene}: “${BUBBLES[level][i]}”`)),
   ...extra,
@@ -64,10 +67,14 @@ const comic = (level, extra) => ({
 const PORTRAIT = { Anna: img("anna", ""), Thomas: img("thomas", ""), Lena: img("lena", ""), Ben: img("ben", "") };
 const becker = (name, age, role, says) => ({ name, age, role, says, img: PORTRAIT[name].src });
 
+// Two pictures side by side; w and h give each one's shape, so both stand equally tall
 const job = (extra) => ({
+  type: "scene",
   title: "Your job",
-  agent: img("agent", "A travel agent at his desk in San Francisco, with a globe, maps and photos"),
-  note: img("job", "Your job: You are a travel agent in San Francisco. Make a travel guide for the Beckers!"),
+  pictures: [
+    { ...img("agent", "A travel agent at his desk in San Francisco, with a globe, maps and photos"), w: 1280, h: 549 },
+    { ...img("job", "Your job: You are a travel agent in San Francisco. Make a travel guide for the Beckers!"), w: 640, h: 640 },
+  ],
   phrase: "You make a travel guide for the Beckers. In week 9, you present it to them.",
   ...extra,
 });
@@ -90,35 +97,6 @@ const MSG_PICS = [
 ];
 const PARCEL = img("parcel", "Ben opens the front door and finds a parcel");
 const messages = (texts) => texts.map((text, i) => ({ ...MSG_PICS[i], text }));
-
-// Lit dots on the map, at their real position. `side` = where the name sits.
-const PLACES = [
-  { id: "rw", name: "Redwood National Park", lon: -124.0, lat: 41.3, side: "r" },
-  { id: "lt", name: "Lake Tahoe", lon: -120.07, lat: 39.05, side: "r" },
-  { id: "sf", name: "San Francisco", lon: -122.42, lat: 37.77, side: "t" },
-  { id: "yo", name: "Yosemite", lon: -119.59, lat: 37.75, side: "r" },
-  { id: "mo", name: "Monterey", lon: -121.89, lat: 36.6, side: "r" },
-  { id: "dv", name: "Death Valley", lon: -116.87, lat: 36.46, side: "r" },
-  { id: "sb", name: "Santa Barbara", lon: -119.7, lat: 34.42, side: "l" },
-  { id: "la", name: "Los Angeles", lon: -118.24, lat: 34.05, side: "b" },
-  { id: "jt", name: "Joshua Tree", lon: -115.9, lat: 33.87, side: "r" },
-  { id: "sd", name: "San Diego", lon: -117.16, lat: 32.72, side: "r" },
-];
-
-// As on the teacher's map sheet: the ocean and the three neighbour states
-// get a name, MEXICO is printed, N/E/S/W in a corner (map units).
-const MAP_SHEET = {
-  places: PLACES,
-  areas: [
-    { id: "or", name: "Oregon", kind: "state", x: 150, y: -12 },
-    { id: "nv", name: "Nevada", kind: "state", x: 380, y: 140 },
-    { id: "az", name: "Arizona", kind: "state", x: 584, y: 468 },
-    { id: "pac", name: "Pacific Ocean", kind: "ocean", x: 88, y: 430 },
-  ],
-  fixed: [{ text: "MEXICO", x: 470, y: 626 }],
-  compass: { x: 600, y: 60 },
-  frame: [-10, -44, 670, 684],
-};
 
 // The colours of the sheet: coast blue, mountains brown, desert yellow, forest green.
 // Shapes are drawn generously and clipped to California.
@@ -153,12 +131,13 @@ const example = (extra) => ({
 /* ======================= START (the LE sheets) ======================= */
 
 const START = {
-  message: {
-    comic: comic("start", {
+  message: [
+    comic("start", {
       intro: "Read the comic. Tap a picture to see it large.",
       introDe: "Lies den Comic. Tippe auf ein Bild, dann wird es groß.",
     }),
-    family: {
+    {
+      type: "family",
       title: "The four Beckers",
       intro: "Read what the four Beckers want.",
       introDe: "Lies, was sich die vier Beckers wünschen.",
@@ -169,12 +148,12 @@ const START = {
         becker("Ben", 12, "", "I want animals and burgers!"),
       ],
     },
-    job: job({
+    job({
       intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
       introDe: "Du arbeitest in einem Reisebüro in San Francisco. Mach einen Reiseführer für die Beckers!",
       phraseDe: "Du machst einen Reiseführer für die Beckers. In Woche 9 stellst du ihn ihnen vor.",
     }),
-  },
+  ],
   example: example({
     title: "What your map looks like",
     intro: "This map is started. Your map gets all ten places, the ocean, three states and four colours.",
@@ -321,12 +300,13 @@ const START = {
 /* ======================= G-KURS ======================= */
 
 const G = {
-  message: {
-    comic: comic("g", {
+  message: [
+    comic("g", {
       intro: "Read the comic. Tap a picture to see it large.",
       introDe: "Lies den Comic. Tippe auf ein Bild, dann wird es groß.",
     }),
-    family: {
+    {
+      type: "family",
       title: "The four Beckers",
       intro: "Read what the four Beckers want.",
       introDe: "Lies, was sich die vier Beckers wünschen.",
@@ -337,11 +317,11 @@ const G = {
         becker("Ben", 12, "", "I want animals and films. And I’m hungry!"),
       ],
     },
-    job: job({
+    job({
       intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
       introDe: "Du arbeitest in einem Reisebüro in San Francisco. Mach einen Reiseführer für die Beckers!",
     }),
-  },
+  ],
   example: example({
     title: "What your map looks like",
     intro: "This map is started. Yours shows all ten places, the ocean, the three neighbour states and four colours.",
@@ -480,11 +460,12 @@ const G = {
 /* ======================= E-KURS ======================= */
 
 const E = {
-  message: {
-    comic: comic("e", {
+  message: [
+    comic("e", {
       intro: "Read the comic. Tap a picture to see it large.",
     }),
-    family: {
+    {
+      type: "family",
       title: "The four Beckers",
       intro: "Read what the four Beckers want.",
       people: [
@@ -494,10 +475,10 @@ const E = {
         becker("Ben", 12, "", "I want animals, films and adventures. And I’m hungry."),
       ],
     },
-    job: job({
+    job({
       intro: "You are a travel agent in San Francisco. Make a travel guide for the Beckers!",
     }),
-  },
+  ],
   example: example({
     title: "What your map looks like",
     intro: "Here is a map that has been started. Yours will show all ten places, the ocean, the three neighbour states and four colours.",
@@ -648,21 +629,3 @@ export default {
   },
   plan: UNIT3_PLAN(),
 };
-
-/** The Lernzeitplan of Unit 3 (Instructions Unit 3.md); dates still open. */
-function UNIT3_PLAN() {
-  return {
-    title: "Unit 3 · A travel guide for the Beckers",
-    rows: [
-      { competence: "Reading", dates: "Woche 1", section: "reading", task: "Karte: 10 Orte, Ozean und 3 Nachbarstaaten beschriftet, gefärbt (Vorlage für Folie 1)" },
-      { competence: "Vocabulary", dates: "Woche 2", section: "vocabulary", task: "Folie 1: Karte, Route, Name der Agentur · Folie 2: 5 nützliche Fakten" },
-      { competence: "Mediation", dates: "Woche 3", section: "mediation", task: "Folie 3: San Francisco" },
-      { competence: "Charts", dates: "Woche 4", section: "charts", task: "Folie 7: das Budget von $6,000 als Diagramm mit Beschreibung" },
-      { competence: "Grammar", dates: "Woche 5", section: "grammar", task: "Folie 4: Ort 2 mit einem Fakt im Passiv" },
-      { competence: "Listening", dates: "Woche 6", section: "listening", task: "Folie 5: Ort 3" },
-      { competence: "Writing", dates: "Woche 7", section: "writing", task: "Folie 6: Ort 4" },
-      { competence: "Speaking", dates: "Woche 8", section: "speaking", task: "Vom Folien-Satz zum Vortrag: Karteikarten, Antworten, Probe mit Timer" },
-      { competence: "Presentation", dates: "Woche 9", section: "presentation", task: "Unerwartete Fragen, Koffer packen = Folie 8, Probe mit Timer" },
-    ],
-  };
-}

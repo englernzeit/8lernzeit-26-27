@@ -17,6 +17,7 @@
 .key,
 .kit-btn,
 .kit-opt,
+.kit-pickopt,
 .kit-stamp,
 .kit-chip,
 .kit-scard,
@@ -50,6 +51,7 @@
 .key:active,
 .kit-btn:active,
 .kit-opt:active,
+.kit-pickopt:active,
 .kit-stamp:active,
 .kit-chip:active,
 .kit-scard:active,
@@ -61,6 +63,7 @@
 .kit-tick:active,
 .lcard__tool:active,
 .kit-opt[aria-pressed="true"],
+.kit-pickopt[aria-pressed="true"],
 .kit-stamp[aria-pressed="true"],
 .kit-face[aria-checked="true"],
 .kit-tick[aria-checked="true"],
@@ -80,6 +83,7 @@
 
 /* chosen: the key lights up in the unit's hue */
 .kit-opt[aria-pressed="true"],
+.kit-pickopt[aria-pressed="true"],
 .kit-stamp[aria-pressed="true"],
 .kit-face[aria-checked="true"],
 .kit-tick[aria-checked="true"],
@@ -133,6 +137,7 @@
 /* soft red: wrong after Check */
 .kit-choice__item.is-wrong .kit-opt[aria-pressed="true"],
 .kit-tf__item.is-tf-wrong .kit-stamp[aria-pressed="true"],
+.kit-pick.is-wrong .kit-pickopt[aria-pressed="true"],
 .kit-scard.is-wrong,
 .kit-mcard.is-wrong,
 .kit-chip.is-wrong,
@@ -1469,6 +1474,687 @@
   height: 84px;
 }
 
+/* --- pictures: a word under each picture (week 2) ------------------------ */
+
+.kit-pics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* the word box: to read, not to tap (the words go into the wells) */
+.kit-pics__box {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-3);
+}
+
+.kit-pics__w {
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+.kit-pics__de {
+  font-size: 13px;
+}
+
+.kit-pics__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit-pics__group {
+  display: grid;
+  grid-template-columns: 96px repeat(var(--cols, 4), minmax(0, 176px));
+  column-gap: 16px;
+  align-items: start;
+}
+
+.kit-pics__name {
+  align-self: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text-bright);
+}
+
+.kit-pics__name-de {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.kit-pics__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* the pictures are painted on paper: a lit frame, like the portraits */
+.kit-pics__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 540 / 391;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 8px 18px -10px rgba(3, 8, 16, 0.9);
+}
+
+.kit-pics__input {
+  height: 44px;
+  padding: 0 34px 0 12px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.kit-pics__cell > .kit-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 12px;
+}
+
+.kit-pics__cell.is-wrong .kit-pics__input {
+  box-shadow: inset 0 0 0 2px rgba(242, 139, 130, 0.75), inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* --- gaps in rows: Bruno's tips, a picture and a place for each --------- */
+
+.kit-gaps--rows {
+  gap: 12px;
+}
+
+.kit-gaps--rows .kit-box {
+  gap: 8px 10px;
+}
+
+.kit-gaps--rows .kit-chip {
+  height: 40px;
+  padding: 0 16px;
+}
+
+.kit-gaps--rows .kit-gaps__text {
+  gap: 6px;
+}
+
+.kit-tip {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+
+.kit-tip__img {
+  grid-row: 1 / span 2;
+  margin-top: 2px;
+  width: 80px;
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+}
+
+.kit-tip__place {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.kit-tip__name {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.kit-tip__time {
+  font-size: 14px;
+  color: var(--lamp);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-gaps--rows .kit-gaps__line {
+  font-size: 16px;
+  line-height: 38px;
+}
+
+.kit-gaps--rows .kit-gap {
+  height: 32px;
+  font-size: 16px;
+}
+
+/* circle the right word: two small keys in the sentence */
+.kit-pick {
+  gap: 6px;
+}
+
+.kit-pickopt {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kit-pick__or {
+  color: var(--text-3);
+}
+
+/* the full stop after a gap: close to it, not a gap's width away */
+.kit-gap__punct {
+  margin-left: -4px;
+}
+
+.kit-pick .kit-gap__punct {
+  margin-left: -6px;
+}
+
+/* --- find, one column: the sentence, then the word ---------------------- */
+
+.kit-find--one .kit-find__rows {
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  gap: 12px;
+}
+
+.kit-find--one .kit-find__row {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+
+.kit-find--one .kit-find__label {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--text);
+}
+
+.kit-find--one .kit-find__input {
+  flex: none;
+  width: 240px;
+}
+
+/* --- places: a place in each row (+ a word or a reason) ----------------- */
+
+.kit-places {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-places__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 260px) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+  min-height: 48px;
+  padding-right: 32px; /* room for the mark after Check */
+}
+
+.kit-places--pick .kit-places__row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  max-width: 720px;
+}
+
+.kit-places__row--head {
+  min-height: 0;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.kit-places__no {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.kit-places__label {
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--text);
+}
+
+/* the example row: filled in, nothing to do */
+.kit-places__row.is-given .kit-places__given {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.22);
+  font-size: 16px;
+  color: var(--text-2);
+}
+
+.kit-places__sel,
+.kit-places__input {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+}
+
+.kit-places__sel {
+  padding: 0 40px 0 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239fb2c8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+.kit-places__input {
+  padding: 0 14px;
+}
+
+.kit-places__row > .kit-mark {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -10px;
+}
+
+.kit-places__row.is-wrong .kit-places__sel:invalid,
+.kit-places__row.is-wrong .kit-places__input {
+  box-shadow: inset 0 0 0 2px rgba(242, 139, 130, 0.75), inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* --- agency: your travel agency's sign, lit at night ---------------------- */
+
+.kit-agency {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.kit-agency__sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 28px;
+  border-radius: 16px;
+  background: rgba(7, 14, 26, 0.6);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.55), 0 0 28px rgba(var(--accent-rgb), 0.2);
+  text-align: center;
+}
+
+.kit-agency__name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 42px;
+  color: var(--text-bright);
+  text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
+}
+
+.kit-agency__slogan {
+  font-family: var(--hand);
+  font-size: 26px;
+  line-height: 30px;
+  color: var(--accent-text);
+}
+
+/* nothing written yet: the sheet's example, dim */
+.kit-agency__sign.is-empty .kit-agency__name,
+.kit-agency__slogan.is-empty {
+  opacity: 0.4;
+  text-shadow: none;
+}
+
+.kit-agency__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px 24px;
+}
+
+.kit-agency__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kit-agency__label {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.kit-agency__input {
+  height: 52px;
+  padding: 0 16px;
+  font-size: 18px;
+}
+
+.kit-agency__ideas {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.kit-agency__ideas .kit-agency__label {
+  flex-basis: 100%;
+}
+
+.kit-agency__ideas-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Golden … + Bear … + Travel: the parts of a name */
+.kit-agency__ideas-row + .kit-agency__ideas-row::before {
+  content: "+";
+  margin-right: 6px;
+  color: var(--text-3);
+}
+
+.kit-agency__idea {
+  height: 48px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+/* --- track: the new words light up when the text uses them ------------- */
+
+.kit-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+.kit-track__w {
+  transition: color 0.2s var(--ease);
+}
+
+.kit-track__w.is-used {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* five facts: one line each */
+.kit-answers--short {
+  gap: 10px;
+}
+
+.kit-answers--short .kit-answers__area {
+  height: 48px;
+  padding: 8px 16px;
+}
+
+/* --- route: San Francisco and three places, the line between them ------- */
+
+.kit-map__route {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.kit-map__badge circle {
+  fill: var(--accent);
+}
+
+.kit-map__badge text {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 700;
+  fill: #08182b;
+}
+
+.kit-map__dot.is-stop .kit-map__halo,
+.kit-map__dot.is-start .kit-map__halo {
+  fill: rgba(var(--accent-rgb), 0.45);
+}
+
+.kit-map__dot.is-stop .kit-map__core,
+.kit-map__dot.is-start .kit-map__core {
+  fill: #ffffff;
+}
+
+.kit-map--route.is-full .kit-map__dot:not(.is-stop):not(.is-start) {
+  cursor: default;
+}
+
+.kit-route {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kit-route__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.kit-route__agency {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 28px;
+  color: var(--text-bright);
+}
+
+.kit-route__table {
+  display: flex;
+  flex-direction: column;
+}
+
+.kit-route__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding-right: 30px; /* room for the mark after Check */
+  border-bottom: 1px solid var(--line);
+}
+
+/* the numbers as on the map: lit badges */
+.kit-route__no {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #08182b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kit-route__place {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+.kit-route__place.is-empty {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.kit-route__h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.kit-route__input {
+  width: 72px;
+  height: 44px;
+  padding: 0 8px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.kit-route__input:disabled {
+  opacity: 0.4;
+}
+
+.kit-route__row > .kit-mark {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -10px;
+}
+
+.kit-route__row.is-wrong .kit-route__input {
+  box-shadow: inset 0 0 0 2px rgba(242, 139, 130, 0.75), inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.kit-route__again {
+  flex: none;
+  margin-left: auto;
+}
+
+/* --- slides: the Example's slides, white like a presentation app's ------ */
+
+.kit-slides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  min-height: 0;
+}
+
+.kit-slides__fig {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+}
+
+/* the box gives the room; the slide keeps 16:9 inside it, its name right under it */
+.kit-slides__box {
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  container-type: size;
+}
+
+.kit-slide {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fbfbfa;
+  color: #14243b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 16px 32px -16px rgba(3, 8, 16, 0.9);
+}
+
+.kit-slides__cap {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.kit-slide--map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.kit-slide__head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqw;
+  padding: 0 5cqw;
+}
+
+.kit-slide__logo {
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  height: 11cqw;
+  border-radius: 50%;
+  border: 0.5cqw solid #14243b;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 4.4cqw;
+}
+
+.kit-slide__agency {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 5.4cqw;
+  line-height: 1.15;
+}
+
+.kit-slide__slogan {
+  display: block;
+  margin-top: 1.5cqw;
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: 4.4cqw;
+  color: #2a6fb0;
+}
+
+.kit-slide__photo {
+  display: block;
+  height: calc(100cqw * 9 / 16); /* the slide's height: cq is the slide here */
+  width: auto;
+  aspect-ratio: 520 / 598;
+  object-fit: cover;
+  box-shadow: -1px 0 0 rgba(20, 36, 59, 0.12);
+}
+
+.kit-slide--facts {
+  padding: 5cqw 6cqw;
+}
+
+.kit-slide__title {
+  margin-bottom: 3cqw;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+}
+
+.kit-slide__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  margin: 0;
+  padding-left: 4.5cqw;
+  font-size: 3.2cqw;
+  line-height: 1.35;
+}
+
+/* still to write: an empty line */
+.kit-slide__facts .is-empty {
+  height: 1.35em;
+  border-bottom: 1.5px dashed rgba(20, 36, 59, 0.3);
+}
+
+.kit-slide__facts .is-empty::marker {
+  color: rgba(20, 36, 59, 0.35);
+}
+
 /* --- Portrait ----------------------------------------------------------- */
 
 @media (orientation: portrait) {
@@ -1526,12 +2212,42 @@
   .kit-sort__zones {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* week 2: the group name above its pictures */
+  .kit-pics__group {
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .kit-pics__name {
+    grid-column: 1 / -1;
+  }
+
+  .kit-pics__name-de {
+    display: inline;
+    margin-left: 8px;
+  }
+
+  .kit-find--one .kit-find__input {
+    width: 200px;
+  }
+
+  .kit-places__row {
+    grid-template-columns: 24px minmax(0, 200px) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .kit-slides {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .key,
   .kit-btn,
   .kit-opt,
+  .kit-pickopt,
   .kit-stamp,
   .kit-chip,
   .kit-scard,

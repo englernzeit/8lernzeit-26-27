@@ -9,10 +9,16 @@
  * task.counted   = false for the optional Challenge
  * task.questions = [{ q, hint? }]             answers in full sentences: one
  *                  box per question, done when each has `task.minEach`
- *                  words (default 4); the hint is the box's placeholder
+ *                  words (default 4); the hint is the box's placeholder;
+ *                  q may be "" (five facts: the boxes are the lines)
+ *   task.short   = true   one line per box (five facts)
+ *   task.track   = { words: [...], min: 5 }   the new words: they light up
+ *                  when the text uses them; done needs `min` of them
+ *   task.phrase  = { text: "so you should", min: 2 }   a phrase to use
+ *                  `min` times (in different boxes)
  */
 
-import { el, countWords } from "./util.js";
+import { el, countWords, wordsIn } from "./util.js";
 
 export function createWrite(task, ctx) {
   if (task.questions) return createAnswers(task, ctx);
@@ -84,21 +90,27 @@ export function createWrite(task, ctx) {
 function createAnswers(task, ctx) {
   const state = ctx.state ?? { a: [] };
   const minEach = task.minEach ?? 4;
-  const wrap = el("div.kit-write.kit-answers");
+  const wrap = el(`div.kit-write.kit-answers${task.short ? ".kit-answers--short" : ""}`);
   const label = el("span.kit-count__label", { "aria-live": "polite" });
   const counter = el("div.kit-count.is-free", {}, label);
 
+  // the new words, lit when used (not keys: nothing to press)
+  const track = task.track
+    ? task.track.words.map((w) => ({ w, node: el("span.kit-track__w", { text: w }) }))
+    : [];
+  if (track.length) wrap.append(el("p.kit-track", { "aria-hidden": "true" }, track.map((t) => t.node)));
+
   const areas = task.questions.map((item, i) => {
     const area = el("textarea.kit-write__area.kit-answers__area", {
-      rows: "2", spellcheck: "true", autocapitalize: "sentences",
-      placeholder: item.hint ?? "Write a full sentence …", "aria-label": item.q,
+      rows: task.short ? "1" : "2", spellcheck: "true", autocapitalize: "sentences",
+      placeholder: item.hint ?? "Write a full sentence …", "aria-label": item.q || item.hint || `line ${i + 1}`,
     });
     area.value = state.a[i] ?? "";
     area.addEventListener("input", () => {
       state.a[i] = area.value;
       push();
     });
-    wrap.append(el("label.kit-answers__item", {}, el("span.kit-answers__q", { text: item.q }), el("span.kit-write__paper", {}, area)));
+    wrap.append(el("label.kit-answers__item", {}, item.q ? el("span.kit-answers__q", { text: item.q }) : null, el("span.kit-write__paper", {}, area)));
     return area;
   });
   wrap.append(counter);
@@ -106,15 +118,30 @@ function createAnswers(task, ctx) {
   function changed() {
     const counts = areas.map((a) => countWords(a.value));
     const n = counts.reduce((x, y) => x + y, 0);
-    label.textContent = `${n} words`;
-    counter.classList.toggle("is-reached", counts.every((c) => c >= minEach));
-    return { counts, n };
+    const all = areas.map((a) => a.value).join("\n");
+    const parts = [`${n} words`];
+    let goals = counts.every((c) => c >= minEach);
+    if (task.track) {
+      const used = new Set(wordsIn(all, task.track.words));
+      track.forEach((t) => t.node.classList.toggle("is-used", used.has(t.w)));
+      parts.push(`${Math.min(used.size, task.track.min)} of ${task.track.min} new words`);
+      goals &&= used.size >= task.track.min;
+    }
+    if (task.phrase) {
+      const p = task.phrase.text.toLowerCase();
+      const times = areas.filter((a) => a.value.toLowerCase().replace(/\s+/g, " ").includes(p)).length;
+      parts.push(`${Math.min(times, task.phrase.min)} of ${task.phrase.min} “${task.phrase.text} …”`);
+      goals &&= times >= task.phrase.min;
+    }
+    label.textContent = parts.join(" · ");
+    counter.classList.toggle("is-reached", goals);
+    return { n, goals };
   }
 
   function push() {
-    const { counts, n } = changed();
+    const { n, goals } = changed();
     ctx.update(state, {
-      done: counts.every((c) => c >= minEach),
+      done: goals,
       words: n,
       items: task.questions.map((item, i) => ({ label: item.q, answer: (state.a[i] ?? "").trim(), own: true })),
     });

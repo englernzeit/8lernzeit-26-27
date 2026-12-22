@@ -4,15 +4,20 @@
  * One row is the example, already filled in.
  *
  * task.rows = [{ label, keys: ["bay", "coast"] } | { label, given: "…" }]
- * A row is right when the answer has one of its key words (any case):
- * the words differ, the place they point to does not.
+ * A row is right when the answer has one of its key words (any case,
+ * spaces and hyphens left out): the words differ, the place they point to
+ * does not.
+ *
+ * Also "Which word is it?" (week 2): the label is the definition, the key
+ * the word. task.ask = the input's name for screen readers ("the word").
+ * Five rows or fewer stand in one column.
  */
 
 import { el, checkRow, showScore, mark } from "./util.js";
 
 export function createFind(task, ctx) {
   const state = ctx.state ?? { a: {}, checked: false };
-  const wrap = el("div.kit-find");
+  const wrap = el(`div.kit-find${task.rows.length <= 5 ? ".kit-find--one" : ""}`);
   const list = el("div.kit-find__rows");
   const rows = [];
 
@@ -24,7 +29,7 @@ export function createFind(task, ctx) {
     } else {
       const input = el("input.kit-find__input.lwell", {
         type: "text", value: state.a[i] ?? "", autocapitalize: "off", spellcheck: "true",
-        placeholder: task.placeholder ?? "", "aria-label": `${r.label}: where is it?`,
+        placeholder: task.placeholder ?? "", "aria-label": `${r.label}: ${task.ask ?? "where is it?"}`,
       });
       input.addEventListener("input", () => {
         state.a[i] = input.value;
@@ -38,9 +43,10 @@ export function createFind(task, ctx) {
   });
   wrap.append(list);
 
+  const squash = (t) => (t ?? "").toLowerCase().replace(/[\s-]+/g, "");
   const okAt = (i) => {
-    const a = (state.a[i] ?? "").toLowerCase();
-    return task.rows[i].keys.some((k) => a.includes(k.toLowerCase()));
+    const a = squash(state.a[i]);
+    return task.rows[i].keys.some((k) => a.includes(squash(k)));
   };
   const score = () => rows.filter(({ i }) => okAt(i)).length;
   const evaluate = () => {

@@ -18,6 +18,15 @@
  *   task.named = ids of the areas shown with their names
  *   task.zones = [{ name, shape: [[lon, lat], …], tone: 0–3 }]  coloured areas
  *   task.key   = [{ name, tone }]  the colour key (default: the zones)
+ *
+ * task.route = { start, stops, hours, from?, agency? } turns it into "My
+ * route" (Unit 3, week 2): every place has its name; tap the places in
+ * the order of the trip (tap again to take one out), the line runs from
+ * the start. Beside the map the sheet's table: each stop with the hours
+ * from the start, as Bruno's tips give them (hours: { id: 3.5 }).
+ *   from   = id of the card with the three places: its places come in
+ *            when this card opens and the route is still empty
+ *   agency = id of the card with the agency's name: shown above the table
  */
 
 import { el, shuffled, checkRow, showScore, mark } from "./util.js";
@@ -117,6 +126,7 @@ function labelAt(spot, text) {
 }
 
 export function createMapPins(task, ctx) {
+  if (task.route) return routeMap(task, ctx);
   return task.example ? exampleMap(task) : pinMap(task, ctx);
 }
 
@@ -254,6 +264,182 @@ function pinMap(task, ctx) {
     });
   }
 
+  draw();
+  if (state.checked) {
+    const r = evaluate();
+    showScore(msg, r.score, r.total);
+  }
+  return wrap;
+}
+
+/* --- the route: San Francisco and three places, in order --------------- */
+
+// where the number sits: away from the name
+const BADGE = { r: [-22, -14], l: [22, -14], t: [0, 26], b: [0, -24], c: [0, -24] };
+
+/** "3 ½", "3,5", "3.5 hours" → 3.5 */
+function hoursOf(s) {
+  const t = (s ?? "").toLowerCase()
+    .replace(/hours?|stunden?|std\.?|\bh\b/g, "")
+    .replace(/½/g, ".5").replace(/\s*1\/2/g, ".5").replace(/,/g, ".").replace(/\s+/g, "");
+  const v = parseFloat(t);
+  return Number.isFinite(v) ? v : null;
+}
+
+function routeMap(task, ctx) {
+  const R = task.route;
+  const state = ctx.state ?? { stops: [], h: {}, checked: false };
+  let marks = false;
+  const map = drawMap(task);
+  const nameOf = (id) => map.spots.get(id)?.name ?? "";
+  const line = svg("path", { class: "kit-map__route", d: "" });
+  map.root.insertBefore(line, map.labels);
+  const badges = svg("g", { class: "kit-map__badges" });
+  map.root.append(badges);
+
+  for (const [id, spot] of map.spots) {
+    map.labels.append(labelAt(spot, spot.name));
+    if (id === R.start) {
+      spot.node.classList.add("is-set", "is-start");
+      continue;
+    }
+    spot.node.setAttribute("tabindex", "0");
+    spot.node.setAttribute("role", "button");
+    spot.node.setAttribute("aria-label", spot.name);
+    const hit = () => {
+      const k = state.stops.indexOf(id);
+      if (k >= 0) {
+        state.stops.splice(k, 1);
+      } else if (state.stops.length < R.stops) {
+        state.stops.push(id);
+      } else {
+        return;
+      }
+      changed();
+    };
+    spot.node.addEventListener("click", hit);
+    spot.node.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        hit();
+      }
+    });
+  }
+
+  // the sheet's table: 1 San Francisco · start, then a row for each stop
+  const agencyLine = el("p.kit-route__agency", { hidden: true });
+  const rows = [];
+  const table = el("div.kit-route__table", { role: "table", "aria-label": "My route" },
+    el("div.kit-route__row.is-start", { role: "row" },
+      el("span.kit-route__no", { text: "1" }),
+      el("span.kit-route__place", { text: nameOf(R.start) }),
+      el("span.kit-route__h", { text: "start" })));
+  for (let k = 0; k < R.stops; k++) {
+    const input = el("input.kit-route__input.lwell", {
+      type: "text", inputmode: "decimal", autocomplete: "off", "aria-label": `stop ${k + 2}: hours from ${nameOf(R.start)}`,
+    });
+    input.addEventListener("input", () => {
+      const id = state.stops[k];
+      if (!id) return;
+      state.h[id] = input.value;
+      marks = false;
+      mark(row, null);
+      push();
+    });
+    const place = el("span.kit-route__place");
+    const row = el("div.kit-route__row", { role: "row" },
+      el("span.kit-route__no", { text: String(k + 2) }), place,
+      el("label.kit-route__h", {}, input, el("span", { text: "hours" })));
+    rows.push({ row, place, input });
+    table.append(row);
+  }
+  const again = el("button.lbtn.lbtn--quiet.kit-route__again", { type: "button", text: "Start again" });
+  again.addEventListener("click", () => {
+    state.stops = [];
+    changed();
+  });
+
+  function draw() {
+    const pts = [R.start, ...state.stops].map((id) => map.spots.get(id));
+    line.setAttribute("d", pts.length > 1 ? pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("") : "");
+    badges.replaceChildren();
+    pts.forEach((p, i) => {
+      const at = Object.keys(LABEL).find((k) => LABEL[k] === p.side) ?? "r";
+      const [dx, dy] = BADGE[at];
+      badges.append(svg("g", { class: "kit-map__badge", transform: `translate(${(p.x + dx).toFixed(1)} ${(p.y + dy).toFixed(1)})` },
+        svg("circle", { r: "12" }), svg("text", { y: "5", "text-anchor": "middle" }, String(i + 1))));
+    });
+    for (const [id, spot] of map.spots) {
+      if (id !== R.start) spot.node.classList.toggle("is-stop", state.stops.includes(id));
+    }
+    wrap.classList.toggle("is-full", state.stops.length >= R.stops);
+    rows.forEach(({ row, place, input }, k) => {
+      const id = state.stops[k];
+      place.textContent = id ? nameOf(id) : "tap a place";
+      place.classList.toggle("is-empty", !id);
+      input.disabled = !id;
+      input.value = id ? state.h[id] ?? "" : "";
+      if (!marks) mark(row, null);
+    });
+    again.hidden = !state.stops.length;
+  }
+
+  const okAt = (k) => {
+    const id = state.stops[k];
+    return !!id && hoursOf(state.h[id]) === R.hours[id];
+  };
+  const score = () => rows.filter((_, k) => okAt(k)).length;
+  const evaluate = () => {
+    marks = true;
+    rows.forEach(({ row }, k) => mark(row, okAt(k)));
+    return { score: score(), total: R.stops };
+  };
+  const { row: check, msg } = checkRow(() => {
+    state.checked = true;
+    const r = evaluate();
+    push();
+    return r;
+  });
+
+  function changed() {
+    marks = false;
+    draw();
+    push();
+  }
+
+  function push() {
+    ctx.update(state, {
+      done: state.checked,
+      checked: state.checked,
+      score: score(),
+      total: R.stops,
+      items: [
+        { label: "My route", answer: [R.start, ...state.stops].map(nameOf).join(" → ") },
+        ...rows.map((_, k) => {
+          const id = state.stops[k];
+          const h = (id && state.h[id] ? state.h[id] : "").trim();
+          return { label: `${k + 2} · ${id ? nameOf(id) : "…"}`, answer: h && !/hour|std/i.test(h) ? `${h} hours` : h, ok: state.checked ? okAt(k) : undefined };
+        }),
+      ],
+    });
+  }
+
+  // When the card opens: the three places from the table (if the route is
+  // still empty), and the agency's name above the table
+  ctx.onEnter?.(() => {
+    const chosen = (ctx.peek?.(R.from)?.p ?? []).filter((id) => id && map.spots.has(id) && id !== R.start);
+    if (R.from && !state.stops.length && chosen.length) {
+      state.stops = [...new Set(chosen)].slice(0, R.stops);
+      changed();
+    }
+    const name = (ctx.peek?.(R.agency)?.v?.name ?? "").trim();
+    agencyLine.hidden = !name;
+    agencyLine.textContent = name;
+  });
+
+  // the agency's name and "Start again" share the line above the table
+  const side = el("div.kit-route", {}, el("div.kit-route__top", {}, agencyLine, again), table);
+  const wrap = el("div.kit-map.kit-map--route", {}, el("div.kit-map__frame", {}, map.root), side, check);
   draw();
   if (state.checked) {
     const r = evaluate();

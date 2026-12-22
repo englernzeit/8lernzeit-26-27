@@ -1,6 +1,6 @@
 # Unit 3 story plan: A travel guide for the Beckers
 
-Draft of 22 Dec 2026, from the teacher's notes and the week 1 worksheets ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
+Draft of 22 Dec 2026, from the teacher's notes and the worksheets of weeks 1 and 2 ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`, `Woche2_Vocabulary_LE|GKurs|EKurs.pdf`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
 
 ## The premise
 
@@ -36,7 +36,7 @@ Each week opens with a short message from the Beckers that asks for the next pie
 | Week | Skill | The Beckers ask | The student makes |
 |---|---|---|---|
 | 1 | Reading | "Please make a travel guide for us!" (the comic) | The map sheet: ten places, the ocean and the three neighbour states named; coast blue, forest green, mountains brown, desert yellow (the model for slide 1) |
-| 2 | Vocabulary | "Which places do you choose for us?" | Slide 1: the map with San Francisco and three places, the route and the agency's name; slide 2: five useful facts |
+| 2 | Vocabulary | "Where should we go next?" (the Beckers at a signpost) | Slide 1: the route map with San Francisco and three places, the route and the agency's name (and logo, slogan from G-Kurs); slide 2: five useful facts |
 | 3 | Mediation | Thomas sends German information about San Francisco | Slide 3: San Francisco, in English, with advice |
 | 4 | Charts | "How do we spend $6,000?" | Slide 7: the budget as a chart with a description (sample prices given) |
 | 5 | Grammar (passive) | "What is special about the places?" | Slide 4: place 2, with a fact in the passive, and one about San Francisco |
@@ -59,6 +59,10 @@ Six panels open the unit (worksheet 1). The speech bubbles are in the pictures, 
 After the comic: the four Beckers with what they want, then "Your job": You are a travel agent in San Francisco. Make a travel guide for the Beckers!
 
 Still to make: a frame after the finale, the family in California with your guide.
+
+## Week 2: words for the trip
+
+Four worksheets. Sixteen words in four groups (nature, city, trip, safety; LE has twelve): *coast, desert, entrance fee, ferry, fog, forest, hill, lifeguard, luggage, rental car, route, street art, sun cream, view, waterfall, wild animal*. Bruno, back home, knows California: his travel tips for the ten places give the drive time from San Francisco (Monterey 2 hours, Lake Tahoe 3 ½, Yosemite 4, Santa Barbara 5, Los Angeles and Redwood 6, San Diego, Joshua Tree and Death Valley 8). Then the student opens the agency: a name (Golden Bear Travel is the sheet's example; G and E add a slogan, "We find your best view!"), three places with a reason, five facts, and the route drawn on the route map.
 
 ## The finale: the Travel Fair
 
