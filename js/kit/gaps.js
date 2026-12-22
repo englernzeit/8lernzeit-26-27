@@ -15,7 +15,7 @@
  *              right word". The keys are shuffled.
  *
  * Typed answers count with or without spaces and hyphens ("sun cream",
- * "suncream").
+ * "suncream"); money with or without "$" and the comma ("$1,410", "1410").
  */
 
 import { el, shuffled, checkRow, showScore, mark } from "./util.js";
@@ -124,7 +124,8 @@ export function createGaps(task, ctx) {
     }
   }
 
-  const norm = (s) => (s ?? "").toLowerCase().replace(/[’`]/g, "'").replace(/[\s-]+/g, "");
+  // money counts with or without "$"/"€" and a thousands comma or dot ("$1,410" = "1410")
+  const norm = (s) => (s ?? "").toLowerCase().replace(/[’`]/g, "'").replace(/[\s-]+/g, "").replace(/[$€]/g, "").replace(/(\d)[,.](?=\d{3}(\D|$))/g, "$1");
   const okAt = (i) => answers[i].some((a) => norm(a) === norm(state.g[i]));
   const evaluate = () => {
     gaps.forEach((x, i) => mark(x.node, okAt(i)));

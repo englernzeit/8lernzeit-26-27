@@ -3,7 +3,8 @@
  * The teacher's worksheets, page for page ("Instructions Unit 3/
  * Woche1_Reading_LE|GKurs|EKurs.pdf"; texts and tasks as printed there):
  *
- *   Message  worksheet 1: the comic, the four Beckers, your job (three cards)
+ *   Message  worksheet 1: the comic (and the teacher's film of it, behind "Watch
+ *            the film"), the four Beckers, your job (three cards)
  *   Example  a map that is started: what yours will look like
  *   Step 1   worksheet 2: the story of Bruno + worksheet 3, task 1
  *   Step 2   worksheet 3, tasks 2–4
@@ -57,10 +58,18 @@ const BUBBLES = {
     "Hello, we are the Beckers. We don’t know California at all. Can you help us? — Please make a travel guide for us. And don’t forget the food!",
   ],
 };
+// The comic as a short film with English subtitles (the teacher's), behind "Watch the film"
+const FILM = {
+  src: "assets/video/unit3/beckers-film.mp4",
+  poster: "assets/video/unit3/beckers-film-poster.jpg",
+  alt: "The Beckers: the comic as a short film, with English subtitles",
+};
+
 const comic = (level, extra) => ({
   type: "comic",
   title: "Meet the Beckers",
   panels: COMIC_SCENES.map((scene, i) => img(`comic-${level}-${i + 1}`, `${scene}: “${BUBBLES[level][i]}”`)),
+  film: FILM,
   ...extra,
 });
 

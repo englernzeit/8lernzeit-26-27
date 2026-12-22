@@ -494,6 +494,27 @@
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4), 0 16px 40px rgba(3, 8, 16, 0.7);
 }
 
+/* the film of the comic (week 1): in the comic's place, 16:9, behind "Watch the film" */
+.kit-comic__film {
+  display: none;
+}
+
+.kit-comic.is-film > .kit-comic__grid,
+.kit-comic.is-film > .kit-comic__zoom {
+  display: none;
+}
+
+.kit-comic.is-film > .kit-comic__film {
+  display: block;
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 16px 40px -16px rgba(3, 8, 16, 0.9);
+  animation: lpane-in 0.25s var(--ease);
+}
+
 /* --- story: the text with its pictures and numbered messages ----------- */
 
 .kit-story {
@@ -1450,6 +1471,11 @@
 
 .kit-answers {
   gap: 16px;
+  min-height: 0; /* the boxes as tall as they are: what comes next sits right under them */
+}
+
+.lcard__body > .kit-answers {
+  flex: none;
 }
 
 .kit-answers__item {
@@ -1509,6 +1535,12 @@
   grid-template-columns: 96px repeat(var(--cols, 4), minmax(0, 176px));
   column-gap: 16px;
   align-items: start;
+}
+
+/* one group without a name (week 4: the three charts): bigger pictures */
+.kit-pics__group--bare {
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 240px));
+  column-gap: 24px;
 }
 
 .kit-pics__name {
@@ -2685,6 +2717,711 @@
   flex: 1;
   height: 1.2em;
   border-bottom: 1.5px dashed rgba(20, 36, 59, 0.3);
+}
+
+/* --- bars: a bar chart lying down, as on the sheet (week 4: charts) ---- */
+
+.kit-bars {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+/* narrow (beside a task): every other amount on the axis, so they don't touch */
+@container (max-width: 460px) {
+  .kit-bars__tick:nth-child(even) {
+    visibility: hidden;
+  }
+}
+
+.kit-bars__title {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.kit-bars__plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows), minmax(32px, auto)) auto;
+  column-gap: 12px;
+  row-gap: 6px;
+  padding-right: 24px; /* room for the last amount on the axis */
+}
+
+/* the paper: a line every small box ($100), a stronger one every $500 */
+.kit-bars__grid {
+  grid-column: 2;
+  grid-row: 1 / -2;
+  border-left: 1.5px solid var(--text-3);
+  background-image:
+    linear-gradient(90deg, rgba(185, 201, 218, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 201, 218, 0.08) 1px, transparent 1px);
+  background-size: calc(100% * var(--major)) 100%, calc(100% * var(--minor)) 100%;
+  box-shadow: inset -1px 0 0 rgba(185, 201, 218, 0.22);
+}
+
+.kit-bars__label {
+  grid-column: 1;
+  align-self: center;
+  text-align: right;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.kit-bars__track {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kit-bars__bar {
+  position: relative;
+  flex: none;
+  width: calc(100% * var(--w));
+  height: 20px;
+  border-radius: 0 6px 6px 0;
+  background: var(--bar, var(--accent));
+  transition: width 0.12s var(--ease);
+}
+
+/* the money at the end of each bar (the chart to read) */
+.kit-bars__val {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.kit-bars--values .kit-bars__plot {
+  padding-right: 64px;
+}
+
+.kit-bars__axis {
+  position: relative;
+  grid-column: 2;
+  height: 18px;
+}
+
+.kit-bars__tick {
+  position: absolute;
+  top: 2px;
+  left: calc(100% * var(--at));
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a colour for each part, as with pencils on the sheet */
+.kit-bars__bar--c1 { --bar: #5fb4f5; }
+.kit-bars__bar--c2 { --bar: #f5cf8a; }
+.kit-bars__bar--c3 { --bar: #8fd9a8; }
+.kit-bars__bar--c4 { --bar: #c3aef0; }
+.kit-bars__bar--c5 { --bar: #f2a98a; }
+
+/* drawn by the learner: each row is a lane to tap or drag along */
+.kit-bars-task {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit-bars--draw {
+  padding: 16px 16px 12px;
+  border-radius: 14px;
+  background: var(--sink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.kit-bars--draw .kit-bars__plot {
+  grid-template-rows: repeat(var(--rows), minmax(44px, auto)) auto;
+  row-gap: 8px;
+  padding-right: 28px;
+}
+
+.kit-bars__track.is-live {
+  min-height: 44px;
+  border-radius: 0 8px 8px 0;
+  background: rgba(185, 201, 218, 0.04);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kit-bars__track.is-live:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.8);
+  outline-offset: 2px;
+}
+
+.kit-bars--draw .kit-bars__bar {
+  height: 28px;
+}
+
+.kit-bars__track > .kit-mark {
+  position: absolute;
+  right: -26px;
+}
+
+.kit-bars__need {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lamp);
+}
+
+/* a bar chart on a white slide (week 4's Example) */
+.kit-slide--chart {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  padding: 3.6cqw 6cqw 3.6cqw;
+}
+
+.kit-slide--chart .kit-slide__title {
+  margin-bottom: 0;
+}
+
+.kit-slide--chart .kit-bars {
+  flex: 1;
+  min-height: 0;
+  container-type: normal; /* its sizes follow the slide */
+}
+
+.kit-slide--chart .kit-bars__plot {
+  height: 100%;
+  padding-right: 3cqw;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr)) auto;
+  column-gap: 2cqw;
+  row-gap: 0.8cqw;
+}
+
+.kit-slide--chart .kit-bars__label {
+  font-size: 2.2cqw;
+  line-height: 1.2;
+  color: #14243b;
+}
+
+.kit-slide--chart .kit-bars__grid {
+  border-left-color: #14243b;
+  background-image:
+    linear-gradient(90deg, rgba(20, 36, 59, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 36, 59, 0.07) 1px, transparent 1px);
+  box-shadow: inset -1px 0 0 rgba(20, 36, 59, 0.18);
+}
+
+.kit-slide--chart .kit-bars__bar {
+  height: 70%;
+  max-height: 3.2cqw;
+}
+
+.kit-slide--chart .kit-bars__track {
+  align-items: center;
+}
+
+.kit-slide--chart .kit-bars__axis {
+  height: 2.6cqw;
+}
+
+.kit-slide--chart .kit-bars__tick {
+  top: 0.4cqw;
+  font-size: 1.8cqw;
+  line-height: 1.2;
+  color: #5b6b80;
+}
+
+.kit-slide__lines {
+  gap: 1.2cqw;
+  font-size: 2.3cqw;
+  list-style: disc;
+}
+
+/* --- budget: the plan for $6,000, a row for each part (week 4) --------- */
+
+.kit-budget {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit-budget__rows {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--sink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.kit-budget__row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 0.9fr) minmax(0, 1.7fr) 148px;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 56px;
+  padding: 5px 14px 5px 6px;
+}
+
+.kit-budget__row + .kit-budget__row {
+  border-top: 1px solid var(--line);
+}
+
+.kit-budget__row--total {
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.kit-budget__pic {
+  display: block;
+  width: 64px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.kit-budget__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.kit-budget__name strong {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.kit-budget__note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+
+.kit-budget__mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kit-budget__money {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kit-budget__given,
+.kit-budget__tgiven {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+
+.kit-budget__dollars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kit-budget__cur {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.kit-budget__in {
+  width: 92px;
+  height: 40px;
+  padding: 0 10px;
+  text-align: right;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-budget__in--wide {
+  width: 104px;
+}
+
+.kit-budget__calc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.kit-budget__calc .kit-budget__in {
+  width: 68px;
+}
+
+.kit-budget__opt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.kit-budget__opt-m {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.kit-budget__opt[aria-pressed="true"] .kit-budget__opt-m {
+  color: inherit;
+}
+
+/* E: San Francisco + my three places */
+.kit-budget__tickets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 6px;
+}
+
+.kit-budget__tbox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kit-budget__tlabel {
+  max-width: 84px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kit-budget__tgiven {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.kit-budget__tickets .kit-budget__in {
+  width: 60px;
+  padding: 0 8px;
+}
+
+.kit-budget__plus {
+  padding-bottom: 10px;
+  color: var(--text-3);
+}
+
+/* Start: "Is it $6,000?  yes / no" */
+.kit-budget__q {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.kit-budget__q > span:first-child {
+  margin-right: 4px;
+}
+
+.kit-budget__yn {
+  min-width: 72px;
+  text-align: center;
+}
+
+.kit-budget__msg {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(242, 139, 130, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(242, 139, 130, 0.3);
+  font-size: 14px;
+  line-height: 20px;
+  color: #ffd9d4;
+}
+
+/* narrow (beside a task, or upright): the picture goes, the money stays */
+@container (max-width: 620px) {
+  .kit-budget__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name money" "mid mid";
+    row-gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .kit-budget__row.is-plain {
+    grid-template-areas: "name money";
+  }
+
+  .kit-budget__row .kit-budget__pic {
+    display: none;
+  }
+
+  .kit-budget__name {
+    grid-area: name;
+  }
+
+  .kit-budget__mid {
+    grid-area: mid;
+  }
+
+  .kit-budget__mid:empty {
+    display: none;
+  }
+
+  .kit-budget__money {
+    grid-area: money;
+  }
+}
+
+/* --- prices: the price list, tap your places to circle them (week 4) --- */
+
+.kit-prices {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-prices__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "boxes" "tickets" "foot";
+  gap: 16px;
+}
+
+.kit-prices__boxes { grid-area: boxes; }
+.kit-prices__tickets { grid-area: tickets; }
+
+.kit-prices__foot {
+  grid-area: foot;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@container (min-width: 700px) {
+  .kit-prices__grid {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    grid-template-areas: "boxes tickets" "foot tickets";
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    row-gap: 12px;
+  }
+}
+
+.kit-prices__boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kit-prices__box {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.06);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.kit-prices__pic {
+  width: 64px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.kit-prices__h {
+  margin: 0 0 2px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--lamp);
+}
+
+.kit-prices__sub {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.kit-prices__list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* upright: the three boxes side by side, the picture over the prices */
+@container (min-width: 560px) and (max-width: 699px) {
+  .kit-prices__boxes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* the picture small beside the title, the prices under both */
+  .kit-prices__box {
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas: "pic h" "list list";
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: center;
+  }
+
+  .kit-prices__box > div {
+    display: contents;
+  }
+
+  .kit-prices__pic {
+    grid-area: pic;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+
+  .kit-prices__box .kit-prices__h {
+    grid-area: h;
+    margin: 0;
+  }
+
+  .kit-prices__box .kit-prices__list {
+    grid-area: list;
+  }
+
+  .kit-prices__list {
+    padding-left: 14px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+.kit-prices__thead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.kit-prices__tpic {
+  width: 60px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.kit-prices__line {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.kit-prices__table {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--sink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.kit-prices__tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 0.9fr);
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 17px;
+  text-align: left;
+}
+
+.kit-prices__tr:not(.is-more) {
+  border-top: 1px solid var(--line);
+}
+
+.kit-prices__tr--head {
+  border-top: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.kit-prices__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-prices__place {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+/* circled with a pen: a ring of warm light round the place's name */
+.kit-prices__ring {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-left: -8px;
+  border-radius: 50%;
+}
+
+.kit-prices__tr.is-circled .kit-prices__ring {
+  box-shadow: 0 0 0 2px var(--lamp), 0 0 12px rgba(245, 207, 138, 0.35);
+  transform: rotate(-2deg);
+}
+
+.kit-prices__tr.is-circled {
+  background: rgba(245, 207, 138, 0.06);
+}
+
+.is-live > .kit-prices__grid button.kit-prices__tr {
+  cursor: pointer;
+}
+
+.kit-prices__note {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-3);
+}
+
+.kit-prices__count {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+}
+
+.kit-prices__count.is-full {
+  color: var(--accent-text);
 }
 
 /* --- Portrait ----------------------------------------------------------- */

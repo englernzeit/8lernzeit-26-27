@@ -10,12 +10,16 @@
  *   { kind: "city", no: 3, title, photo, tips: ["…"], empty: 3, safety,
  *     source }   a place (week 3: San Francisco): a photo and where it is
  *       from, the tips for the Beckers, the safety tip still to write
+ *   { kind: "chart", no: 7, title, chart, sentences: ["…"], empty: 2 }
+ *       the budget (week 4): the bar chart as far as it is drawn, the
+ *       sentences under it
  * ]
  * no = the slide's number in the guide (default: its place here).
  * The slides are white like a presentation app's; nothing here is pressed.
  */
 
 import { el } from "./util.js";
+import { barChart } from "./bars.js";
 
 export function createSlides(task) {
   const wrap = el(`div.kit-slides${task.slides.length === 1 ? ".kit-slides--one" : ""}`);
@@ -39,6 +43,13 @@ export function createSlides(task) {
             s.tips.map((f) => el("li", { text: f })),
             Array.from({ length: s.empty ?? 0 }, () => el("li.is-empty", { "aria-label": "still to write" }))),
           s.safety ? el("p.kit-slide__safety", {}, el("span", { text: s.safety }), el("span.kit-slide__blank", { "aria-label": "still to write" })) : null));
+    } else if (s.kind === "chart") {
+      slide.append(
+        el("p.kit-slide__title", { text: s.title }),
+        barChart({ ...s.chart, title: "" }),
+        el("ul.kit-slide__facts.kit-slide__lines", {},
+          s.sentences.map((f) => el("li", { text: f })),
+          Array.from({ length: s.empty ?? 0 }, () => el("li.is-empty", { "aria-label": "still to write" }))));
     } else {
       slide.append(
         el("p.kit-slide__title", { text: s.title }),

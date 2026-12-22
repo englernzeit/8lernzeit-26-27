@@ -294,6 +294,15 @@ help, example); "Show the text" opens the reading text beside a task.
   slides 1 and 2, the photo on the left with its source, the tips on the
   right and the safety tip in red. Faces beside the Beckers' questions are
   week 1's portraits, round.
+- Week 4 additions: the bar chart lies down, as on the sheet, on a quiet
+  grid of hairlines with the money under it; each part keeps one pencil
+  colour wherever it appears (the plan, the chart, slide 7). While the
+  learner draws, each bar has its own lane and the mark sits at its end. In
+  the price list a circled place gets a ring of lamp light, as a pen circle
+  on paper; a fifth place shakes once and stays out. The three chart types
+  on the first card are drawn by hand on cream, like the teacher's
+  pictures. The film of the comic stands in the comic's place behind one
+  quiet button, "Watch the film"; nothing plays on its own.
 
 Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
 widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),

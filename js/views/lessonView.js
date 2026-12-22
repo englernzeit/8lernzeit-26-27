@@ -20,6 +20,7 @@
  */
 
 import { KIT } from "../kit/index.js";
+import { barChart } from "../kit/bars.js";
 import { el, RING } from "../kit/util.js";
 import { LESSONS } from "../data/lessons/index.js";
 import { getUnit } from "../data/units.js";
@@ -47,6 +48,7 @@ const HELP = icon('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 
 const CLOSE = icon('<path d="M7 7l10 10M17 7 7 17"/>');
 const PENCIL = icon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>');
 const MAPSHEET = icon('<path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/>');
+const FILM = icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.2v5.6l4.8-2.8z"/>');
 
 /** The stamp's arc path lives in one hidden SVG per document. */
 function ensureDefs() {
@@ -142,6 +144,8 @@ function buildLesson(root, lesson, level) {
       state: records[task.id]?.state ?? null,
       // another card's saved answers (the route reads the three places)
       peek: (id) => (id ? records[id]?.state ?? null : null),
+      // a card of another week (week 4's price list circles week 2's places)
+      week: (sec, id) => getRecords(unit, sec, level)[id]?.state ?? null,
       onEnter: (fn) => onEnter.set(task.id, fn),
       update(state, result) {
         const r = rec(task.id);
@@ -289,7 +293,21 @@ function buildLesson(root, lesson, level) {
   function taskCard(slot, task, { counted = true, extra } = {}) {
     const node = el(`section.lcard.lcard--${slot}.lcard--${task.type}`, { "aria-label": task.title });
     const h = head(task, extra);
-    const body = el("div.lcard__body", {}, KIT[task.type](task, ctxFor(task)));
+    const widget = KIT[task.type](task, ctxFor(task));
+    // a chart to read beside the task (week 4: ten days in Italy), with its useful words
+    const fig = task.chart
+      ? el("div.lfig", {}, barChart(task.chart),
+        task.chart.words ? el("p.lfig__words", {}, el("strong", { text: "Useful words: " }), task.chart.words) : null)
+      : null;
+    // pictures above the task (week 4: the three surprises)
+    const strip = task.strip
+      ? el("div.lstrip", {}, task.strip.map((p) => el("figure.lstrip__pic", {},
+        el("img", { src: p.src, alt: p.alt ?? "", decoding: "async" }),
+        el("figcaption", {}, p.tag ? el("strong.lstrip__tag", { text: p.tag }) : null, p.caption))))
+      : null;
+    const body = fig
+      ? el("div.lcard__body.lcard__body--fig", {}, fig, el("div.lfig__task", {}, widget))
+      : el("div.lcard__body", {}, strip, widget);
     if (task.after) {
       body.append(el("div.lcard__after", {}, el("span", { html: PENCIL }), el("p.lcard__after-t", {},
         task.after,
@@ -309,16 +327,47 @@ function buildLesson(root, lesson, level) {
     addCard(slot, node, main, "task", task);
   }
 
-  function showCard(slot, task, content, mod = "") {
+  function showCard(slot, task, content, mod = "", tools = []) {
     const node = el(`section.lcard.lcard--${slot}${mod}`, { "aria-label": task.title });
-    const main = el("div.lcard__main", {}, head(task), content);
+    const h = head(task);
+    if (tools.length) {
+      h.classList.add("has-tool");
+      h.append(el("div.lcard__tools", {}, tools));
+    }
+    const main = el("div.lcard__main", {}, h, content);
     addCard(slot, node, main, "show");
+  }
+
+  /**
+   * "Watch the film": the comic as a short film (week 1), hidden behind a
+   * key so the comic comes first. It loads only when asked for.
+   */
+  function filmTool(box, film) {
+    const label = el("span", { text: "Watch the film" });
+    const btn = el("button.lcard__tool", { type: "button", "aria-expanded": "false", html: FILM });
+    btn.append(label);
+    let video = null;
+    btn.addEventListener("click", () => {
+      if (!video) {
+        video = el("video.kit-comic__film", { controls: true, playsinline: true, preload: "metadata", poster: film.poster, "aria-label": film.alt ?? "The comic as a film" },
+          el("source", { src: film.src, type: "video/mp4" }));
+        box.append(video);
+      }
+      const open = !box.classList.contains("is-film");
+      box.classList.toggle("is-film", open);
+      btn.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? "Back to the comic" : "Watch the film";
+      if (open) video.play().catch(() => {});
+      else video.pause();
+    });
+    return btn;
   }
 
   // Message: the Beckers, in cards (week 1: the comic, the family, your job)
   for (const m of L.message) {
     if (m.type === "comic") {
-      showCard("message", m, el("div.lcard__body", {}, KIT.comic(m)), ".lcard--comic");
+      const comic = KIT.comic(m);
+      showCard("message", m, el("div.lcard__body", {}, comic), ".lcard--comic", m.film ? [filmTool(comic, m.film)] : []);
     } else if (m.type === "family") {
       showCard("message", m, el("div.lcard__body", {}, KIT.family(m)), ".lcard--family");
     } else {
@@ -453,6 +502,8 @@ function buildLesson(root, lesson, level) {
     });
     // a widget that reads other cards (the route) looks again
     if (cards[i].task) onEnter.get(cards[i].task.id)?.();
+    // a film stops when its card is left
+    view.querySelectorAll("video").forEach((v) => v.pause());
     // Help notes close when the card changes
     view.querySelectorAll(".lhelp").forEach((n) => (n.hidden = true));
     view.querySelectorAll(".lcard__tool--help").forEach((b) => b.setAttribute("aria-expanded", "false"));
@@ -535,7 +586,8 @@ function buildLesson(root, lesson, level) {
   }
 
   /* --- keyboard + swipe --------------------------------------- */
-  const typing = (t) => t instanceof Element && (t.matches("input, textarea") || t.isContentEditable);
+  // typing, or moving a slider (a bar of the chart): the arrows and the finger are the widget's
+  const typing = (t) => t instanceof Element && (t.matches("input, textarea, [role=slider]") || t.isContentEditable);
   const onKey = (e) => {
     if (!document.body.contains(view)) {
       document.removeEventListener("keydown", onKey);
@@ -549,7 +601,7 @@ function buildLesson(root, lesson, level) {
   let sx = null;
   let sy = 0;
   sheet.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" || typing(e.target) || e.target.closest?.(".kit-map__svg")) return;
+    if (e.pointerType === "mouse" || typing(e.target) || e.target.closest?.(".kit-map__svg, [role=slider]")) return;
     sx = e.clientX;
     sy = e.clientY;
   });

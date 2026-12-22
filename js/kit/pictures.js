@@ -34,8 +34,9 @@ export function createPictures(task, ctx) {
   let n = 0;
   const groups = el("div.kit-pics__groups", { style: `--cols:${Math.max(...task.groups.map((g) => g.items.length))}` });
   for (const g of task.groups) {
-    const row = el("div.kit-pics__group", {},
-      el("p.kit-pics__name", {}, g.name, g.de && task.glosses ? el("span.kit-pics__name-de", { lang: "de", text: g.de }) : null));
+    // one group without a name (week 4: the three charts)
+    const row = el(`div.kit-pics__group${g.name ? "" : ".kit-pics__group--bare"}`, {},
+      g.name ? el("p.kit-pics__name", {}, g.name, g.de && task.glosses ? el("span.kit-pics__name-de", { lang: "de", text: g.de }) : null) : null);
     for (const item of g.items) {
       const i = n++;
       const input = el("input.kit-pics__input.lwell", {

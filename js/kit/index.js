@@ -6,7 +6,9 @@
  * week 2: pictures (a word under each picture), places (a place in each
  * row), agency (name + slogan on a sign), slides (the Example's slides);
  * week 3: say (pass on what is said: mediation), blog (cross out, mark),
- * info (a place's info card).
+ * info (a place's info card);
+ * week 4: bars (a bar chart: read one, draw your own), budget (the plan for
+ * $6,000), prices (the price list: circle your places).
  * The look is this project's own (css/components/kit.css).
  */
 
@@ -33,6 +35,9 @@ import { createSlides } from "./slides.js";
 import { createSay } from "./say.js";
 import { createBlog } from "./blog.js";
 import { createInfo } from "./info.js";
+import { createBars } from "./bars.js";
+import { createBudget } from "./budget.js";
+import { createPrices } from "./prices.js";
 
 export const KIT = {
   text: createText,
@@ -58,6 +63,9 @@ export const KIT = {
   say: createSay,
   blog: createBlog,
   info: createInfo,
+  bars: createBars,
+  budget: createBudget,
+  prices: createPrices,
 };
 
 /** Widgets that only show something; they are never counted as tasks. */

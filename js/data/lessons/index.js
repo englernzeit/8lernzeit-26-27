@@ -6,9 +6,11 @@
 import californiaReading from "./california-reading.js";
 import californiaVocabulary from "./california-vocabulary.js";
 import californiaMediation from "./california-mediation.js";
+import californiaCharts from "./california-charts.js";
 
 export const LESSONS = {
   "california/reading": californiaReading,
   "california/vocabulary": californiaVocabulary,
   "california/mediation": californiaMediation,
+  "california/charts": californiaCharts,
 };

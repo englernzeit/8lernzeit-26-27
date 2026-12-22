@@ -11,7 +11,8 @@
  *                  box per question, done when each has `task.minEach`
  *                  words (default 4); the hint is the box's placeholder;
  *                  q may be "" (five facts: the boxes are the lines)
- *   task.short   = true   one line per box (five facts)
+ *   task.short   = true   one line per box (five facts); a box grows when
+ *                         the sentence needs a second line
  *   task.track   = { words: [...], min: 5 }   the new words: they light up
  *                  when the text uses them; done needs `min` of them
  *   task.phrase  = { text: "so you should", min: 2 }   a phrase to use
@@ -110,6 +111,7 @@ function createAnswers(task, ctx) {
     area.value = state.a[i] ?? "";
     area.addEventListener("input", () => {
       state.a[i] = area.value;
+      fit(area);
       push();
     });
     const q = item.q ? el("span.kit-answers__q", { text: item.q }) : null;
@@ -120,6 +122,22 @@ function createAnswers(task, ctx) {
     return area;
   });
   wrap.append(counter);
+
+  // one line, and a second when the sentence needs it (also when the text pane
+  // opens beside the task and the box gets narrower)
+  function fit(area) {
+    if (!task.short) return;
+    area.style.height = "auto";
+    area.style.height = `${Math.max(48, area.scrollHeight)}px`;
+  }
+  if (task.short && typeof ResizeObserver === "function") {
+    let w = 0;
+    new ResizeObserver(([e]) => {
+      if (Math.round(e.contentRect.width) === w) return;
+      w = Math.round(e.contentRect.width);
+      areas.forEach(fit);
+    }).observe(wrap);
+  }
 
   function changed() {
     const counts = areas.map((a) => countWords(a.value));

@@ -340,6 +340,13 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   Steps 1 and 2, worksheet 4 = the map in Step 3. Texts and tasks are as
   printed; the pictures are cut from the worksheets into
   `assets/images/unit3/week1/` (the comic per level, six panels each).
+  The comic also exists as a 58-second film with English subtitles
+  (`Instructions Unit 3/Beckers_Film_Subtitles.mp4`, 1080p, 37 MB). On the
+  site it is `assets/video/unit3/beckers-film.mp4` (720p, 10 MB, with a
+  poster frame; Cloudflare Pages takes 25 MB a file at most). It waits
+  behind "Watch the film" on the comic card of every level, is loaded
+  only on that tap, plays in the comic's place, and "Back to the comic"
+  brings the panels back. Leaving the card pauses it.
 - **Week 2 follows its worksheets the same way**
   (`Woche2_Vocabulary_*.pdf`): worksheet 1 = Step 1 (the pictures on two
   cards, so they stay big; then "Which word is it?"), worksheet 2 = Step 2
@@ -358,6 +365,18 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   Becker, a safety tip, Thomas in German). The Message (the Beckers at the
   Golden Gate) and the Example (slide 3 started) are ours. Pictures in
   `assets/images/unit3/week3/`; the faces are week 1's.
+- **Week 4 follows its worksheets** (`Woche4_Charts_*.pdf`): worksheet 1 =
+  Step 1 (which chart is it; then the Italy holiday's chart beside its
+  questions; E's six questions are on two cards so they fit), worksheet 4
+  (the price list, "What does it cost?") = the first card of Step 2, where
+  the learner circles four places (San Francisco is always circled; the
+  three places from week 2's route come in already circled), worksheet 2 =
+  the rest of Step 2 (the plan for $6,000, then the bar chart), worksheet 3
+  = Step 3 (describe your chart; the surprises). The Message (the Beckers
+  in Italy, "Where did all our money go?") and the Example (slide 7 started)
+  are ours. G and E draw their bars from their own plan, so a bar is right
+  within $50 of the learner's own number; Start's plan is given. Pictures in
+  `assets/images/unit3/week4/` (the three chart types are drawn as SVG).
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
   German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
 - **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
@@ -401,6 +420,24 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   name any card by id, and that card's `toolName` makes the button "Show
   the blog" or "Show the info card". A task that reports words and no
   score is stamped WRITTEN and counts as written work in the PDF.
+  Week 4 added `bars` (`js/kit/bars.js`: bars lying down on the sheet's
+  grid; drawn with a finger or the mouse, or with the arrow keys in $50
+  steps; checked against `values`, or against the plan named in `from`;
+  `barChart()` from the same file draws a finished chart anywhere),
+  `budget` (the plan for $6,000: given amounts on Start with "Together"
+  and "Is it $6,000?"; on G a choice to tap and its money to type; on E
+  nights × price, the tickets for the circled places checked against
+  `table`, and the extras that are left, at least `min`) and `prices` (the
+  price list; tap up to `circle` places, a fifth is refused; `fromWeek`
+  brings in week 2's route places). A widget can read another week's
+  saved state with `ctx.week(section, id)`. Extended: `slides` (`kind:
+  "chart"` = slide 7 with its chart and sentences), `pictures` (a group
+  with no name has no name column), `gaps` (money counts with or without
+  "$" and the thousands comma) and `write` (a `short` box grows with its
+  text). A task can carry `chart` (a chart on the left, the task on the
+  right, "Useful words" under the chart) and `strip` (three small pictures
+  with a letter and a caption over the task). The bars are sliders, so the
+  card's swipe and its arrow keys leave them alone.
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
 - **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
@@ -410,7 +447,8 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   week 2's route map likewise into `week2-route-{start,g,e}.pdf` ("Download
   your route map"). A week names its sheets in `lesson.map`, or in
   `lesson.sheet` when the download is not a map: week 3's is the info card
-  (`week3-info-{start,g,e}.pdf`, `icon: "paper"`).
+  (`week3-info-{start,g,e}.pdf`, `icon: "paper"`), week 4's the price list
+  (`week4-prices-{start,g,e}.pdf`).
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -422,6 +460,6 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Weeks 1 (Reading), 2 (Vocabulary) and 3 (Mediation) are built from the
-teacher's worksheets. While the unit is locked, nothing links to their pictures and
-PDFs for students, but the files are on the public site.
+Weeks 1 (Reading), 2 (Vocabulary), 3 (Mediation) and 4 (Charts) are built
+from the teacher's worksheets. While the unit is locked, nothing links to their
+pictures, PDFs and the film for students, but the files are on the public site.
