@@ -134,9 +134,6 @@ export const UNITS = [
       "speaking",
       "presentation",
     ),
-    // Still being built: locked for students, open in the teacher's preview.
-    locked: true,
-    preview: true,
   },
   {
     id: "deep-south",

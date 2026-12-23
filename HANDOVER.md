@@ -533,14 +533,14 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
 
-- **Hidden from students while it is built:** Unit 3 is `locked: true,
-  preview: true` in `js/data/units.js`. Students see "Coming soon", and a
-  direct link bounces to the map. The teacher opens `#/preview` once on a
-  device to see the unit there, and `#/preview/off` to close it (a flag in
-  that device's localStorage, `explorer:preview`). To release the unit,
-  delete both lines.
+- **Open to students since 23 Dec 2026.** To build a later unit out of
+  sight, give it `locked: true, preview: true` in `js/data/units.js`:
+  students see "Coming soon" and a direct link bounces to the map, while
+  the teacher opens `#/preview` once on a device to see it there
+  (`#/preview/off` closes it; a flag in that device's localStorage,
+  `explorer:preview`). To release a unit, delete both lines.
 
 All nine weeks are built from the teacher's worksheets: 1 Reading,
 2 Vocabulary, 3 Mediation, 4 Charts, 5 Grammar, 6 Listening, 7 Writing,
-8 Speaking, 9 Presentation. While the unit is locked, nothing links to their
-pictures, PDFs, recordings and films for students, but the files are on the public site.
+8 Speaking, 9 Presentation. The files of a
+locked unit are on the public site all the same, only not linked.
