@@ -1524,3 +1524,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* week 2's Example has two files to download: one under the other */
+.ex--slides:not(.ex--one) .ex__sheet-intro,
+.ex--slides:not(.ex--one) .ex__sheet {
+  grid-column: 2;
+}
+
+.ex--slides:not(.ex--one) .ex__side:has(.ex__sheet ~ .ex__sheet) .ex__notes {
+  grid-row: 1 / span 4;
+  align-self: center;
+}
+
+.ex--slides:not(.ex--one) .ex__sheet {
+  justify-self: stretch;
+}

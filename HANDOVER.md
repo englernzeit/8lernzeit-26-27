@@ -524,6 +524,11 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   Week 7 gives the place cards again, week 8 the talk cards to print
   (`week8-talkcards-*.pdf`), week 9 the listening sheet
   (`week9-listen-*.pdf`).
+- **The slide template:** week 2's Example also gives the whole guide as
+  eight started slides (`assets/pptx/unit3/travel-guide-{start,g,e}.pptx`,
+  `template` in the Example's data): sentence starts from the weekly tasks,
+  photo fields, a chart to edit on slide 7, and what to do in which week in
+  the speaker notes. If a task changes, change its slide too.
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.

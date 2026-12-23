@@ -430,7 +430,9 @@ function buildLesson(root, lesson, level) {
       el("li", {}, el("span.ex__ring", { html: RING }), el("span", {}, n,
         x.notesDe?.[i] && german === "shown" ? el("span.ex__de", { lang: "de", text: x.notesDe[i] }) : null))));
     const sheetIntro = x.sheetIntro ?? (german === "shown" ? "Your map: / Deine Karte:" : "Your own map:");
-    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: sheetIntro }), sheetLink(x.sheet ?? "Download your map"));
+    const side = el("div.ex__side", {}, notes, el("p.ex__sheet-intro", { text: sheetIntro }), sheetLink(x.sheet ?? "Download your map"),
+      // a second file for this level (week 2: the empty slides)
+      x.template ? [el("p.ex__sheet-intro", { text: x.template.intro }), sheetLink(x.template.label, x.template.file)] : []);
     const model = x.type === "slides" ? KIT.slides(x) : KIT["map-pins"](x, { state: null, update() {} });
     const one = x.type === "slides" && x.slides.length === 1 ? ".ex--one" : "";
     showCard("example", x, el(`div.lcard__body.ex.ex--${x.type}${one}`, {}, model, side));

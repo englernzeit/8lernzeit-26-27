@@ -189,6 +189,18 @@ const routeTask = (extra) => ({
 
 const ROAD = { ...img("road", "The Beckers by their red car at a signpost. Anna asks: “Where should we go next?”"), w: 1600, h: 660 };
 const BRUNO = { ...img("bruno-luggage", "Bruno sits on an old suitcase with a map: he knows California"), w: 480, h: 456 };
+// The guide as eight started slides (PowerPoint), one file per level
+const template = (intro) => ({
+  intro, label: "Download the template",
+  file: {
+    sheets: {
+      start: "assets/pptx/unit3/travel-guide-start.pptx",
+      g: "assets/pptx/unit3/travel-guide-g.pptx",
+      e: "assets/pptx/unit3/travel-guide-e.pptx",
+    },
+    file: "My_travel_guide.pptx", icon: "paper",
+  },
+});
 const ROUTE_PHOTO = img("route-example", "A photo of the route map: San Francisco and Monterey circled in red, a red line from San Francisco to Monterey");
 
 /* ======================= START (the LE sheets) ======================= */
@@ -220,6 +232,7 @@ const START = {
     notesDe: ["Folie 1: ein Foto deiner Karte", "San Francisco und drei Orte, mit der Route", "Folie 2: fünf Fakten"],
     sheetIntro: "Your route map: / Deine Routenkarte:",
     sheet: "Download your route map",
+    template: template("Your eight slides: / Deine acht Folien:"),
   },
   steps: [
     [
@@ -384,6 +397,7 @@ const G = {
     notes: ["Slide 1: a photo of your map with San Francisco, three places and the route", "Your agency’s name, slogan and logo", "Slide 2: five useful facts with new words"],
     sheetIntro: "Your route map:",
     sheet: "Download your route map",
+    template: template("Your eight slides:"),
   },
   steps: [
     [
@@ -544,6 +558,7 @@ const E = {
     notes: ["Slide 1: a photo of your map with San Francisco, three places and the route", "Your agency’s name, slogan and logo", "Slide 2: five useful facts, two of them with “so you should …”"],
     sheetIntro: "Your route map:",
     sheet: "Download your route map",
+    template: template("Your eight slides:"),
   },
   steps: [
     [
