@@ -16,7 +16,11 @@
  *   { kind: "chart", no: 7, title, chart, sentences: ["…"], empty: 2 }
  *       the budget (week 4): the bar chart as far as it is drawn, the
  *       sentences under it
+ *   { kind: "talk", no: 5, title, start, words: ["…"] }   a talk card
+ *       (week 8), not a slide: a few key words
  * ]
+ * In a "city" slide `text` = ["…"] is a connected text instead of tips
+ * (week 7: slide 6).
  * no = the slide's number in the guide (default: its place here).
  * The slides are white like a presentation app's; nothing here is pressed.
  */
@@ -42,12 +46,19 @@ export function createSlides(task) {
           el("span.kit-slide__source", { text: s.source })),
         el("div.kit-slide__side", {},
           el("p.kit-slide__title", { text: s.title }),
-          el("ul.kit-slide__facts.kit-slide__tips", {},
+          s.text ? el("div.kit-slide__letter", {}, s.text.map((t) => el("p", { text: t })),
+            Array.from({ length: s.empty ?? 0 }, () => el("span.kit-slide__blank", { "aria-label": "still to write" }))) : null,
+          s.text ? null : el("ul.kit-slide__facts.kit-slide__tips", {},
             s.tips.map((f) => el("li", { text: f })),
             Array.from({ length: s.empty ?? 0 }, () => el("li.is-empty", { "aria-label": "still to write" }))),
           (s.lines ?? []).map((l) => el("p.kit-slide__more", {}, el("span.kit-slide__more-l", { text: l.label }),
             l.text ? el("span", { text: ` ${l.text}` }) : el("span.kit-slide__blank", { "aria-label": "still to write" }))),
           s.safety ? el("p.kit-slide__safety", {}, el("span", { text: s.safety }), el("span.kit-slide__blank", { "aria-label": "still to write" })) : null));
+    } else if (s.kind === "talk") {
+      slide.append(
+        el("p.kit-slide__title", {}, el("span.kit-slide__tno", { text: String(s.no) }), s.title),
+        el("p.kit-slide__start", { text: s.start }),
+        el("ul.kit-slide__keys", {}, s.words.map((w) => el("li", { text: w }))));
     } else if (s.kind === "chart") {
       slide.append(
         el("p.kit-slide__title", { text: s.title }),
@@ -63,7 +74,7 @@ export function createSlides(task) {
           Array.from({ length: s.empty ?? 0 }, () => el("li.is-empty", { "aria-label": "still to write" }))));
     }
     // the box gives the room; the slide keeps 16:9 inside it
-    wrap.append(el("figure.kit-slides__fig", {}, el("div.kit-slides__box", {}, slide), el("figcaption.kit-slides__cap", { text: `Slide ${s.no ?? i + 1}` })));
+    wrap.append(el("figure.kit-slides__fig", {}, el("div.kit-slides__box", {}, slide), el("figcaption.kit-slides__cap", { text: s.kind === "talk" ? `Talk card ${s.no}` : `Slide ${s.no ?? i + 1}` })));
   });
   return wrap;
 }

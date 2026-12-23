@@ -409,7 +409,24 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   Step 2 (Walt's five tips), worksheet 3 = Step 3 (the route's second stop
   is slide 5). Bruno's size and his label are not in the recording but in
   week 1's story; Help says so.
-- **The place cards are shared** by weeks 5, 6 and 7
+- **Week 7 follows its worksheets** (`Woche7_Writing_*.pdf`): Thomas's
+  boring postcard ("nice" five times) against Lena's = Step 1, better words
+  and linking words, then Thomas's card again = Step 2, the fourth place
+  (slide 6) = Step 3: a small plan of four boxes, then the text with its
+  goals (words, linking words, no "nice").
+- **Week 8 follows its worksheets** (`Woche8_Speaking_*.pdf`): the worst
+  travel agent and the three parts of a good answer = Step 1, the learner's
+  own answers = Step 2, check the guide, talk cards 1 to 7 and the talk
+  with a timer = Step 3. The sheet asks learners to record the four
+  questions on the iPad; here the Beckers ask aloud (`asked`, the
+  browser's own voice, ten seconds for each answer).
+- **Week 9 follows its worksheets** (`Woche9_TravelFair_*.pdf`): "What if
+  …?" = Step 1, pack the bag and say goodbye (slide 8, talk card 8) =
+  Step 2, last check and the whole talk against the clock = Step 3. After
+  Done stands "At the fair" (`canDo` with `canDoLabel`): the listening
+  sheet and the booking, filled in on the day, so they are not counted and
+  not in the PDF.
+- **The place cards are shared** by weeks 5 to 9
   (`js/data/lessons/california-places.js`: the nine cards per level, the
   sheet to download, `placeCards()`, `beckerTips()`).
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
@@ -482,6 +499,16 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   (pictures), `write` (`pic`, `tag`), `slides` (`lines`). Cards that only
   show something are listed once, in `SHOW_ONLY` (`js/kit/index.js`); the
   PDF and the percentages leave them out.
+  Weeks 7 to 9 added `postcard`, `mark` (underline with one pen or more;
+  `{word#n}`, `#-` counts either way), `frames` (open sentence starts; no
+  Check), `letter` (a text with goals), `phrases` (the help sheet), `tick`,
+  `asked`, `talkcards`, `talk` (timer, cards, tries), `bag`, `listen` and
+  `turn`; their styles are in `css/components/kit-talk.css`. What the
+  learner wrote in earlier weeks comes back through `js/kit/guide.js`: the
+  places and slides on the "Your guide" line, the headings of the talk
+  cards. Extended: `place` (`ask: "plan"` with `boxes`), `write`
+  (`maxEach`), `slides` (`kind: "talk"`, a city `text`). `showText` also
+  takes a list (help sheet and place card; one is open at a time).
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
 - **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
@@ -494,6 +521,9 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   (`week3-info-{start,g,e}.pdf`, `icon: "paper"`), week 4's the price list
   (`week4-prices-{start,g,e}.pdf`), weeks 5 and 6 the place cards
   (`week5-places-{start,g,e}.pdf`); the booklet is `week5-grammar.pdf`.
+  Week 7 gives the place cards again, week 8 the talk cards to print
+  (`week8-talkcards-*.pdf`), week 9 the listening sheet
+  (`week9-listen-*.pdf`).
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -505,6 +535,7 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Weeks 1 (Reading), 2 (Vocabulary), 3 (Mediation), 4 (Charts), 5 (Grammar)
-and 6 (Listening) are built from the teacher's worksheets. While the unit is locked, nothing links to their
+All nine weeks are built from the teacher's worksheets: 1 Reading,
+2 Vocabulary, 3 Mediation, 4 Charts, 5 Grammar, 6 Listening, 7 Writing,
+8 Speaking, 9 Presentation. While the unit is locked, nothing links to their
 pictures, PDFs, recordings and films for students, but the files are on the public site.

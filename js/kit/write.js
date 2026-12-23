@@ -17,6 +17,7 @@
  *                  when the text uses them; done needs `min` of them
  *   task.phrase  = { text: "so you should", min: 2 }   a phrase to use
  *                  `min` times (in different boxes)
+ *   task.maxEach = 5      key words: not more than five in a box
  *   item.src     = a face beside the question (who asks: the Beckers)
  *   item.pic     = a small picture beside it, with its letter item.tag
  *                  (week 6: Walt's tips A to E)
@@ -95,7 +96,7 @@ export function createWrite(task, ctx) {
 function createAnswers(task, ctx) {
   const state = ctx.state ?? { a: [] };
   const minEach = task.minEach ?? 4;
-  const wrap = el(`div.kit-write.kit-answers${task.short ? ".kit-answers--short" : ""}`);
+  const wrap = el(`div.kit-write.kit-answers${task.short ? ".kit-answers--short" : task.questions.length > 3 ? ".kit-answers--four" : ""}`);
   const label = el("span.kit-count__label", { "aria-live": "polite" });
   const counter = el("div.kit-count.is-free", {}, label);
 
@@ -153,7 +154,8 @@ function createAnswers(task, ctx) {
     const n = counts.reduce((x, y) => x + y, 0);
     const all = areas.map((a) => a.value).join("\n");
     const parts = [`${n} words`];
-    let goals = counts.every((c) => c >= minEach);
+    let goals = counts.every((c) => c >= minEach && c <= (task.maxEach ?? Infinity));
+    if (task.maxEach && counts.some((c) => c > task.maxEach)) parts.push(`only ${task.maxEach} words on a card`);
     if (task.track) {
       const used = new Set(wordsIn(all, task.track.words));
       track.forEach((t) => t.node.classList.toggle("is-used", used.has(t.w)));

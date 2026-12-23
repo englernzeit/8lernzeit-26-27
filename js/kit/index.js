@@ -12,6 +12,10 @@
  * week 5: place (choose your place of the route, then its task),
  * placecards (the nine place cards), grammar (the grammar booklet);
  * week 6: audio (the player, built into a task card by task.audio).
+ * week 7: postcard (to read), mark (underline with pens), frames (finish the
+ * sentences), letter (a text with goals), phrases ("Help for writers");
+ * week 8: tick, asked (the Beckers ask, ten seconds each), talkcards, talk
+ * (the timer); week 9: bag, listen, turn (the day of the Travel Fair).
  * The look is this project's own (css/components/kit.css).
  */
 
@@ -44,6 +48,18 @@ import { createPrices } from "./prices.js";
 import { createPlace } from "./place.js";
 import { createPlaceCards } from "./placecards.js";
 import { createGrammar } from "./grammar.js";
+import { createPostcard } from "./postcard.js";
+import { createMark } from "./mark.js";
+import { createFrames } from "./frames.js";
+import { createLetter } from "./letter.js";
+import { createPhrases } from "./phrases.js";
+import { createTick } from "./tick.js";
+import { createAsked } from "./asked.js";
+import { createTalkCards } from "./talkcards.js";
+import { createTalk } from "./talk.js";
+import { createBag } from "./bag.js";
+import { createListen } from "./listen.js";
+import { createTurn } from "./turn.js";
 
 export const KIT = {
   text: createText,
@@ -75,7 +91,19 @@ export const KIT = {
   place: createPlace,
   placecards: createPlaceCards,
   grammar: createGrammar,
+  postcard: createPostcard,
+  mark: createMark,
+  frames: createFrames,
+  letter: createLetter,
+  phrases: createPhrases,
+  tick: createTick,
+  asked: createAsked,
+  talkcards: createTalkCards,
+  talk: createTalk,
+  bag: createBag,
+  listen: createListen,
+  turn: createTurn,
 };
 
 /** Widgets that only show something; they are never counted as tasks. */
-export const SHOW_ONLY = new Set(["text", "words", "family", "comic", "story", "slides", "info", "placecards", "grammar"]);
+export const SHOW_ONLY = new Set(["text", "words", "family", "comic", "story", "slides", "info", "placecards", "grammar", "postcard", "phrases", "turn"]);

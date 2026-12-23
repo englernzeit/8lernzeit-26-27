@@ -310,7 +310,14 @@ help, example); "Show the text" opens the reading text beside a task.
   five seconds back. In the booklet was/were is blue and the 3rd form coral.
   In landscape the title and the tools share a row and the instruction runs
   under both. Upright, a scene picture is shown whole, never cropped.
+- Weeks 7 to 9 additions: what the Beckers write by hand is a sand postcard
+  (Caveat, a painted stamp, a postmark); what the learner writes to them is
+  a sheet of the same paper in blue ink, set in Inter so it stays readable.
+  Talk cards are small paper cards; card 8 waits, dimmed, until week 9. The
+  three parts of an answer keep one colour each (green, blue, amber). While
+  the Beckers ask, the one who speaks is lit. With a sheet open beside the
+  task, the place keys lose their pictures and stay readable.
 
-Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
-widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),
+Files: `css/views/lesson.css` (the page), `css/components/kit.css` and
+`css/components/kit-talk.css` (the widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),
 CC BY 4.0.

@@ -11,6 +11,8 @@
  *               a small label ("slide 4")
  * task.ask    = "fact"  the card's Passive fact(s), as the level's gaps
  *               "drive" "From San Francisco: about {2} hours."
+ *               "plan"  notes for the text (week 7): task.boxes = [{ q, de? }],
+ *               one box each; no Check, done when every box has words
  *
  * The gaps are built for the chosen place and checked by this widget's own
  * Check row; each place keeps its own answers.
@@ -18,6 +20,19 @@
 
 import { el, checkRow, showScore } from "./util.js";
 import { createGaps } from "./gaps.js";
+
+/** Week 7: the plan's notes, shown over the text that is written from them. */
+export function planStrip(boxes, from, ctx) {
+  const wrap = el("div.kit-plan.kit-plan--shown");
+  const paint = () => {
+    const s = ctx.peek?.(from);
+    const notes = s?.sub?.[s.place]?.notes ?? [];
+    wrap.replaceChildren(...boxes.map((b, i) => el("div.kit-plan__box", {},
+      el("span.kit-plan__q", { text: b.q }), el("p", { text: notes[i]?.trim() || "…" }))));
+  };
+  paint();
+  return { node: wrap, paint };
+}
 
 export function createPlace(task, ctx) {
   const live = typeof ctx.update === "function";
@@ -62,7 +77,27 @@ export function createPlace(task, ctx) {
     const r = sub.check();
     return r;
   });
-  if (live) wrap.append(check);
+  if (live && task.ask !== "plan") wrap.append(check);
+
+  /** The plan: a box of notes for each question. */
+  function planFor(c) {
+    const own = (state.sub[c.id] ??= { notes: [] });
+    const report = () => (result = {
+      done: task.boxes.every((_, i) => (own.notes[i] ?? "").trim().length > 1),
+      items: task.boxes.map((b, i) => ({ label: b.q, answer: (own.notes[i] ?? "").trim() })),
+    });
+    report();
+    return el("div.kit-plan", {}, task.boxes.map((b, i) => {
+      const area = el("textarea.kit-plan__in.lwell", { rows: "2", spellcheck: "true", autocapitalize: "off" });
+      area.value = own.notes[i] ?? "";
+      area.addEventListener("input", () => {
+        own.notes[i] = area.value;
+        report();
+        push();
+      });
+      return el("label.kit-plan__box", {}, el("span.kit-plan__q", { text: b.q }), b.de ? el("span.kit-plan__de", { lang: "de", text: b.de }) : null, area);
+    }));
+  }
 
   function gapsFor(c) {
     if (task.ask === "drive") return `From San Francisco: about {${c.hours.join("|")}} hours.`;
@@ -85,6 +120,11 @@ export function createPlace(task, ctx) {
     if (!c) {
       sub = null;
       slot.replaceChildren(el("p.kit-place__empty", { text: task.empty ?? "Tap your place." }));
+      return;
+    }
+    if (task.ask === "plan") {
+      sub = null;
+      slot.replaceChildren(el("p.kit-place__title", {}, el("strong", { text: c.name })), planFor(c));
       return;
     }
     sub = createGaps({ text: gapsFor(c), noCheck: true }, {

@@ -17,6 +17,7 @@
 @import url("components/picturevocab.css");
 @import url("components/blogpost.css");
 @import url("components/kit.css");
+@import url("components/kit-talk.css");
 
 /* Views */
 @import url("views/map.css");

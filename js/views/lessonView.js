@@ -22,6 +22,8 @@
 import { KIT, SHOW_ONLY } from "../kit/index.js";
 import { barChart } from "../kit/bars.js";
 import { createAudio } from "../kit/audio.js";
+import { planStrip } from "../kit/place.js";
+import { guidePlaces } from "../kit/guide.js";
 import { el, RING, holdPictures, wakePictures } from "../kit/util.js";
 import { LESSONS } from "../data/lessons/index.js";
 import { getUnit } from "../data/units.js";
@@ -120,7 +122,9 @@ function buildLesson(root, lesson, level) {
   const isReading = (c) => c.type === "text" || c.type === "story" || c.type === "info";
   const textCard = L.steps.flat().find(isReading);
   // "Show the text" opens the week's text, or the card it names (showText: id)
-  const textFor = (task) => (typeof task.showText === "string" ? L.steps.flat().find((c) => c.id === task.showText) : textCard);
+  // (or several: a list; or a sheet that is no card of its own: the object)
+  const textsFor = (task) => [task.showText ?? true].flat().map((t) =>
+    (typeof t === "string" ? L.steps.flat().find((c) => c.id === t) : typeof t === "object" ? t : textCard)).filter(Boolean);
   // the student's own sheet for this level (the teacher's PDF page): the map,
   // or (week 3) the info card
   const SHEET = lesson.sheet ?? lesson.map;
@@ -236,16 +240,25 @@ function buildLesson(root, lesson, level) {
   /** "Show the text": the article opens beside the task (above it on portrait). */
   function textTool(main, card) {
     const what = card.toolName ?? "text";
+    const shut = () => {
+      if (pane) pane.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      label.textContent = `Show the ${what}`;
+    };
     const label = el("span", { text: `Show the ${what}` });
     const btn = el("button.lcard__tool", { type: "button", "aria-expanded": "false", html: PAPER });
     btn.append(label);
     let pane = null;
+    main.addEventListener("sheet", shut);
     btn.addEventListener("click", () => {
       if (!pane) {
         pane = el(`div.lclip.lcard__pane.lcard__pane--${card.type}`, { role: "region", "aria-label": card.text?.headline ?? card.story?.title ?? card.title });
+        pane.hidden = true;
         main.append(pane);
       }
-      const open = !main.classList.contains("is-text-open");
+      const open = pane.hidden || !main.classList.contains("is-text-open");
+      // one sheet at a time beside the task
+      if (open) main.dispatchEvent(new CustomEvent("sheet"));
       // drawn fresh each time: a task shown here (the blog) shows the marks as they are now
       if (open) pane.replaceChildren(KIT[card.type](card, { state: records[card.id]?.state ?? null, peek: (id) => (id ? records[id]?.state ?? null : null) }));
       main.classList.toggle("is-text-open", open);
@@ -275,8 +288,8 @@ function buildLesson(root, lesson, level) {
     const card = { slot, node, kind, task, back, next };
     if (kind === "task") {
       // written and not checked (writing, open mediation): WRITTEN and the words
-      const written = task.type === "write" || (task.type === "say" && !task.rows.some((r) => r.options || r.keys));
-      card.stamp = stamp(`${arcBase} · ${written ? "WRITTEN" : task.open ? "CHOSEN" : "CHECKED"} ·`);
+      const written = ["write", "frames", "letter", "talkcards"].includes(task.type) || (task.type === "bag" && !Array.isArray(task.reasons)) || (task.type === "say" && !task.rows.some((r) => r.options || r.keys));
+      card.stamp = stamp(`${arcBase} · ${written ? "WRITTEN" : task.open ? "CHOSEN" : ["asked", "talk"].includes(task.type) ? "SPOKEN" : "CHECKED"} ·`);
       node.append(card.stamp);
       // after the widget has checked: remember this score and stamp again
       node.addEventListener("click", (e) => {
@@ -297,8 +310,18 @@ function buildLesson(root, lesson, level) {
     const node = el(`section.lcard.lcard--${slot}.lcard--${task.type}`, { "aria-label": task.title });
     const h = head(task, extra);
     const widget = KIT[task.type](task, ctxFor(task));
+    // the places on slides 4 to 6, to look at (weeks 8 and 9)
+    if (task.guideLine) {
+      const places = guidePlaces(task.guideLine, ctxFor(task)).filter((p) => p.name);
+      if (places.length) {
+        h.append(el("p.lcard__note", {}, el("strong", { text: german === "shown" ? "Your guide / Dein Reiseführer: " : "Your guide: " }),
+          `San Francisco (slide 3) · ${places.map((p) => `${p.name} (slide ${p.slide}, ${p.hours} hours)`).join(" · ")}`));
+      }
+    }
+    // the plan's notes over the text (week 7)
+    const plan = task.plan ? planStrip(task.plan.boxes, task.plan.from, ctxFor(task)) : null;
     // a chart to read beside the task (week 4: ten days in Italy), with its useful words
-    const fig = task.chart
+    const fig = task.beside ? el("div.lbeside", {}, KIT[task.beside.type](task.beside)) : task.chart
       ? el("div.lfig", {}, barChart(task.chart),
         task.chart.words ? el("p.lfig__words", {}, el("strong", { text: "Useful words: " }), task.chart.words) : null)
       : null;
@@ -319,7 +342,7 @@ function buildLesson(root, lesson, level) {
       : null;
     const body = fig || (pic && !wide)
       ? el("div.lcard__body.lcard__body--fig", {}, fig ?? pic, el("div.lfig__task", {}, audio, widget))
-      : el("div.lcard__body", {}, audio, wide ? pic : null, strip, widget);
+      : el("div.lcard__body", {}, audio, wide ? pic : null, strip, plan?.node, widget);
     if (task.after) {
       body.append(el("div.lcard__after", {}, el("span", { html: PENCIL }), el("p.lcard__after-t", {},
         task.after,
@@ -328,8 +351,7 @@ function buildLesson(root, lesson, level) {
     }
     const main = el("div.lcard__main", {}, h, body);
     const tools = [];
-    const text = (task.withLine || task.withMessage || task.showText) && textFor(task);
-    if (text) tools.push(textTool(main, text));
+    if (task.withLine || task.withMessage || task.showText) textsFor(task).forEach((t) => tools.push(textTool(main, t)));
     if (task.help?.length) tools.push(helpTool(task, node));
     if (tools.length) {
       h.classList.add("has-tool");
@@ -337,6 +359,7 @@ function buildLesson(root, lesson, level) {
     }
     if (counted && task.counted !== false) tasks.push({ id: task.id, slot, title: task.title });
     addCard(slot, node, main, "task", task);
+    if (plan) cards[cards.length - 1].enter = plan.paint;
   }
 
   function showCard(slot, task, content, mod = "", tools = [], pane = null) {
@@ -432,6 +455,8 @@ function buildLesson(root, lesson, level) {
         if (c.film) tools.push(filmTool(box, c.film));
         if (c.download) tools.push(el("a.lcard__tool", { href: c.download.href, download: c.download.file, html: `${DOWNLOAD}<span>${c.download.label}</span>` }));
         showCard(slot, c, el("div.lcard__body", {}, box), ".lcard--grammar", tools, c);
+      } else if (c.type === "postcard" || c.type === "turn") {
+        showCard(slot, c, el("div.lcard__body", {}, KIT[c.type](c)), `.lcard--${c.type}`);
       } else if (isReading(c)) {
         showCard(slot, c, el("div.lclip", {}, KIT[c.type](c)), ".lcard--input");
       } else {
@@ -468,15 +493,15 @@ function buildLesson(root, lesson, level) {
   doneStamp.classList.add("lstamp--page");
   cards.find((c) => c.slot === "done").node.append(doneStamp);
 
-  if (L.canDo) {
-    taskCard("cando", L.canDo, { counted: false, extra: german === "shown" ? "Can do: extra, if you have time. / Extra, wenn du Zeit hast." : "Can do: extra, if you have time. It does not count." });
+  for (const c of [L.canDo ?? []].flat()) {
+    taskCard("cando", c, { counted: false, extra: c.extra ?? (german === "shown" ? "Can do: extra, if you have time. / Extra, wenn du Zeit hast." : "Can do: extra, if you have time. It does not count.") });
   }
 
   // Labels that depend on the neighbours
   cards.forEach((c, i) => {
     if (i === 0) c.back.classList.add("is-hidden");
     if (i === cards.length - 1) c.next.hidden = true;
-    if (cards[i + 1]?.slot === "cando") c.next.textContent = "Can do";
+    if (cards[i + 1]?.slot === "cando" && c.slot !== "cando") c.next.textContent = L.canDoLabel ?? "Can do";
   });
 
   /* --- header ------------------------------------------------- */
@@ -535,6 +560,7 @@ function buildLesson(root, lesson, level) {
     whenPicturesIn(cards[i].node).then(() => [i - 1, i + 1].forEach((k) => cards[k] && wakePictures(cards[k].node)));
     // a widget that reads other cards (the route) looks again
     if (cards[i].task) onEnter.get(cards[i].task.id)?.();
+    cards[i].enter?.();
     // a film stops when its card is left
     view.querySelectorAll("video, audio").forEach((v) => v.pause());
     // Help notes close when the card changes
@@ -589,7 +615,7 @@ function buildLesson(root, lesson, level) {
         big.textContent = String(res.words ?? 0);
         big.setAttribute("y", "70");
         small.textContent = "words";
-      } else if (c.task.open) {
+      } else if (c.task.open || res.total == null) {
         big.textContent = "✓";
         big.setAttribute("y", "74");
         small.textContent = "";
@@ -675,7 +701,8 @@ function buildLesson(root, lesson, level) {
           heading: `${labelOf(slot)} · ${t.title}`,
           // written work: a writing task, or one that reports words and no score (open mediation)
           write: t.type === "write" || (r.result?.words != null && r.result?.total == null),
-          open: !!t.open,
+          // nothing to check: chosen, ticked, planned or spoken
+          open: !!t.open || t.ask === "plan" || ["done-when", "asked", "talk"].includes(t.type),
           min: t.min,
           words: r.result?.words ?? 0,
           done: !!r.result?.done,

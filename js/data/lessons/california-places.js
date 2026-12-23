@@ -240,3 +240,26 @@ export function beckerTips(level, extra) {
     ...extra,
   };
 }
+
+/** The guide so far: the places on slides 4, 5 and 6 (weeks 5 to 7), else the route of week 2. */
+export const guide = (level) => ({
+  cards: PLACE_CARDS[level],
+  route: ROUTE,
+  slides: [
+    { slide: 4, section: "grammar", id: "s3-place" },
+    { slide: 5, section: "listening", id: "s3-place" },
+    { slide: 6, section: "writing", id: "s3-place" },
+  ],
+});
+
+/** The eight talk cards (Woche8_Speaking_*.pdf, page 4), with their first sentence. */
+export const TALK_HEADS = [
+  { no: 1, title: "My route", start: "“Welcome to …! This is your route.”" },
+  { no: 2, title: "California facts", start: "“Did you know? California …”" },
+  { no: 3, title: "San Francisco", start: "“Our first stop is San Francisco.”" },
+  { no: 4, title: "Place 2", start: "“After that, we go to …”" },
+  { no: 5, title: "Place 3", start: "“Our next stop is …”" },
+  { no: 6, title: "Place 4", start: "“And now my best tip: …”" },
+  { no: 7, title: "Budget", start: "“Let’s look at the budget.”" },
+  { no: 8, title: "Your bag", start: "“Do you have any questions?”" },
+];
