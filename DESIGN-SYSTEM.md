@@ -303,6 +303,13 @@ help, example); "Show the text" opens the reading text beside a task.
   on the first card are drawn by hand on cream, like the teacher's
   pictures. The film of the comic stands in the comic's place behind one
   quiet button, "Watch the film"; nothing plays on its own.
+- Weeks 5 and 6 additions: the MISSING poster is the one piece of paper on
+  its card (sand, red frame), and the chosen words are circled in red.
+  Pictures A to F are raised keys; a pair shares one edge colour. The
+  recording sits in one quiet bar over the task: play, the line, the time,
+  five seconds back. In the booklet was/were is blue and the 3rd form coral.
+  In landscape the title and the tools share a row and the instruction runs
+  under both. Upright, a scene picture is shown whole, never cropped.
 
 Files: `css/views/lesson.css` (the page), `css/components/kit.css` (the
 widgets). Design pass guided by unslop by Damir Sokolovsky (@heydamir),

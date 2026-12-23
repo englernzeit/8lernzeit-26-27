@@ -18,6 +18,8 @@
  *   task.phrase  = { text: "so you should", min: 2 }   a phrase to use
  *                  `min` times (in different boxes)
  *   item.src     = a face beside the question (who asks: the Beckers)
+ *   item.pic     = a small picture beside it, with its letter item.tag
+ *                  (week 6: Walt's tips A to E)
  * task.lang      = "de" when the answer is German (Thomas can't read English)
  */
 
@@ -116,8 +118,15 @@ function createAnswers(task, ctx) {
     });
     const q = item.q ? el("span.kit-answers__q", { text: item.q }) : null;
     const paper = el("span.kit-write__paper", {}, area);
+    if (item.pic) {
+      wrap.append(el("label.kit-answers__item.kit-answers__item--pic", {},
+        el("span.kit-answers__pic", {}, el("img", { src: item.pic, alt: item.alt ?? "", decoding: "async" }),
+          item.tag ? el("span.kit-answers__tag", { text: item.tag }) : null),
+        el("span.kit-answers__main", {}, q, paper)));
+      return area;
+    }
     wrap.append(item.src
-      ? el("label.kit-answers__item.kit-answers__item--face", {}, el("img.kit-answers__face", { src: item.src, alt: "", decoding: "async" }), el("span.kit-answers__main", {}, q, paper))
+      ? el(`label.kit-answers__item.kit-answers__item--face${q ? "" : ".kit-answers__item--noq"}`, {}, el("img.kit-answers__face", { src: item.src, alt: "", decoding: "async" }), el("span.kit-answers__main", {}, q, paper))
       : el("label.kit-answers__item", {}, q, paper));
     return area;
   });
@@ -167,7 +176,7 @@ function createAnswers(task, ctx) {
     ctx.update(state, {
       done: goals,
       words: n,
-      items: task.questions.map((item, i) => ({ label: item.q, answer: (state.a[i] ?? "").trim(), own: true })),
+      items: task.questions.map((item, i) => ({ label: item.q || item.tag || "", answer: (state.a[i] ?? "").trim(), own: true })),
     });
   }
   changed();

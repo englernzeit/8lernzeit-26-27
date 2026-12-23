@@ -6,6 +6,7 @@
  * task.rows  = [{ src, alt, place, time, text }]   instead of task.text: one
  *              row per place, its picture, name and drive time beside the
  *              sentences (Bruno's travel tips, Unit 3 week 2)
+ *              (tag: "D" = its letter on the picture, instead of a place)
  * task.box   = true → the right words (+ task.extra distractors) as chips:
  *              tap a chip to fill the gap you are on (or the next empty one),
  *              tap a filled gap to empty it. No keyboard needed.
@@ -14,8 +15,18 @@
  *              first in the data is right ({hill|lifeguard}): "circle the
  *              right word". The keys are shuffled.
  *
+ * task.poster = { title, src, alt }   the lines are a poster (week 6: the
+ *              MISSING poster): "Name:: {Bruno}" = a label and its gap
+ * task.noCheck = true → no Check row of its own: the widget around it calls
+ *              wrap.check() (week 5: the place widget)
+ * A line that starts with "~ " is a note (the notes to write from), with no
+ * gap and no line in the PDF; it stands beside the line after it.
+ * {~two hands} = right when the typed words contain "two hands" (notes).
+ *
  * Typed answers count with or without spaces and hyphens ("sun cream",
- * "suncream"); money with or without "$" and the comma ("$1,410", "1410").
+ * "suncream"), capitals and punctuation (a whole sentence counts without
+ * its full stop or commas); money with or without "$" and the comma
+ * ("$1,410", "1410").
  */
 
 import { el, shuffled, checkRow, showScore, mark } from "./util.js";
@@ -24,7 +35,8 @@ const GAP = /\{([^}]+)\}/g;
 
 export function createGaps(task, ctx) {
   const state = ctx.state ?? { g: {}, checked: false };
-  const wrap = el(`div.kit-gaps${task.rows ? ".kit-gaps--rows" : ""}${task.pick ? ".kit-gaps--pick" : ""}${task.faces ? ".kit-gaps--faces" : ""}`);
+  const wrap = el(`div.kit-gaps${task.rows ? ".kit-gaps--rows" : ""}${task.pick ? ".kit-gaps--pick" : ""}${task.faces ? ".kit-gaps--faces" : ""}${task.poster ? ".kit-gaps--poster" : ""}`);
+  const isNote = (line) => line.startsWith("~ ");
   // one "line" per sentence (text) or per place (rows)
   const lines = task.rows ? task.rows.map((r) => r.text) : task.text.split("\n");
   const source = lines.join("\n");
@@ -33,8 +45,17 @@ export function createGaps(task, ctx) {
   let current = 0;
 
   const para = el("div.kit-gaps__text");
-  lines.forEach((sentence, li) => {
-    const p = el("p.kit-gaps__line");
+  let pair = null; // the note and the line written from it stand together
+  lines.forEach((line, li) => {
+    if (isNote(line)) {
+      pair = el("div.kit-gaps__pair", {}, el("p.kit-gaps__note", { text: line.slice(2) }));
+      para.append(pair);
+      return;
+    }
+    // a poster line: "Label:: the text with its gap"
+    const [label, sentence] = task.poster && line.includes(":: ") ? line.split(":: ") : [null, line];
+    // a whole sentence in one gap takes the whole line
+    const p = el(`p.kit-gaps__line${/^\{[^}]+\}$/.test(sentence.trim()) ? ".kit-gaps__line--full" : ""}`);
     let last = 0;
     for (const m of sentence.matchAll(GAP)) {
       p.append(sentence.slice(last, m.index));
@@ -52,17 +73,21 @@ export function createGaps(task, ctx) {
     p.append(sentence.slice(last));
     if (task.rows) {
       const r = task.rows[li];
-      para.append(el("div.kit-tip", {},
+      para.append(el(`div.kit-tip${r.tag ? ".kit-tip--tag" : ""}`, {},
         r.src ? el("img.kit-tip__img", { src: r.src, alt: r.alt ?? "", decoding: "async" }) : null,
-        el("p.kit-tip__place", {}, el("span.kit-tip__name", { text: r.place }), r.time ? el("span.kit-tip__time", { text: r.time }) : null),
+        r.tag ? el("span.kit-tip__tag", { text: r.tag }) : null,
+        r.place ? el("p.kit-tip__place", {}, el("span.kit-tip__name", { text: r.place }), r.time ? el("span.kit-tip__time", { text: r.time }) : null) : null,
         p));
+    } else if (label) {
+      para.append(el("div.kit-poster__row", {}, el("span.kit-poster__label", { text: label }), p));
     } else {
-      para.append(p);
+      (pair ?? para).append(p);
+      pair = null;
     }
   });
 
   function typedGap(i, alts) {
-    const longest = Math.max(...alts.map((s) => s.length));
+    const longest = typedLen(alts);
     const input = el("input.kit-gap", {
       type: "text", value: state.g[i] ?? "", placeholder: " ", autocapitalize: "off", autocomplete: "off", spellcheck: "false",
       readonly: task.box ? true : null, "aria-label": `gap ${i + 1}`,
@@ -77,6 +102,10 @@ export function createGaps(task, ctx) {
     const node = el("span.kit-gapwrap", {}, input);
     gaps.push({ node, show: (v) => (input.value = v), empty: () => !input.value });
     return node;
+  }
+  // a note answer ({~two hands}) may be a longer line than its key words
+  function typedLen(alts) {
+    return alts.some((a) => a.startsWith("~")) ? 24 : Math.max(...alts.map((a) => a.length));
   }
 
   /** Two small keys in the sentence: tap the right word ("circle it"). */
@@ -106,7 +135,15 @@ export function createGaps(task, ctx) {
     }
     wrap.append(box);
   }
-  wrap.append(para);
+  if (task.poster) {
+    wrap.append(el("div.kit-poster", {},
+      el("p.kit-poster__title", { text: task.poster.title ?? "MISSING!" }),
+      el("div.kit-poster__body", {},
+        el("img.kit-poster__pic", { src: task.poster.src, alt: task.poster.alt ?? "", decoding: "async" }),
+        para)));
+  } else {
+    wrap.append(para);
+  }
 
   function set(i, value) {
     state.g[i] = value;
@@ -125,19 +162,23 @@ export function createGaps(task, ctx) {
   }
 
   // money counts with or without "$"/"€" and a thousands comma or dot ("$1,410" = "1410")
-  const norm = (s) => (s ?? "").toLowerCase().replace(/[’`]/g, "'").replace(/[\s-]+/g, "").replace(/[$€]/g, "").replace(/(\d)[,.](?=\d{3}(\D|$))/g, "$1");
-  const okAt = (i) => answers[i].some((a) => norm(a) === norm(state.g[i]));
+  // a sentence counts without its punctuation and quotes
+  const norm = (s) => (s ?? "").toLowerCase().replace(/[’`]/g, "'").replace(/[\s-]+/g, "").replace(/[$€]/g, "").replace(/(\d)[,.](?=\d{3}(\D|$))/g, "$1").replace(/[.,!?;:"“”„«»()]/g, "");
+  const fits = (a, typed) => (a.startsWith("~") ? !!norm(a.slice(1)) && norm(typed).includes(norm(a.slice(1))) : norm(a) === norm(typed));
+  const okAt = (i) => answers[i].some((a) => fits(a, state.g[i]));
   const evaluate = () => {
     gaps.forEach((x, i) => mark(x.node, okAt(i)));
     return { score: answers.filter((_, i) => okAt(i)).length, total: answers.length };
   };
-  const { row: check, msg } = checkRow(() => {
+  const runCheck = () => {
     state.checked = true;
     const r = evaluate();
     push();
     return r;
-  });
-  wrap.append(check);
+  };
+  const { row: check, msg } = checkRow(runCheck);
+  if (task.noCheck) wrap.check = runCheck;
+  else wrap.append(check);
 
   function push() {
     let k = 0;
@@ -147,20 +188,22 @@ export function createGaps(task, ctx) {
       score: answers.filter((_, i) => okAt(i)).length,
       total: answers.length,
       // One PDF line per sentence (or place), with the learner's words in the gaps
-      items: lines.map((s, li) => {
+      items: lines.map((line, li) => {
+        if (isNote(line)) return null;
+        const [label, s] = task.poster && line.includes(":: ") ? line.split(":: ") : [task.rows?.[li].place ?? task.rows?.[li].tag ?? "", line];
         const start = k;
         const filled = s.replace(GAP, () => `[${state.g[k++] || "…"}]`);
         const own = answers.slice(start, k);
         const ok = state.checked && own.length ? own.every((_, j) => okAt(start + j)) : undefined;
-        return { label: task.rows?.[li].place ?? "", answer: filled, ok };
-      }),
+        return { label, answer: filled, ok };
+      }).filter(Boolean),
     });
   }
 
   syncChips();
   if (state.checked) {
     const r = evaluate();
-    showScore(msg, r.score, r.total);
+    if (!task.noCheck) showScore(msg, r.score, r.total);
   }
   return wrap;
 }

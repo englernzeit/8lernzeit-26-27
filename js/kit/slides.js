@@ -8,8 +8,11 @@
  *   { kind: "facts", title, facts: ["…"], empty: 3 }        slide 2: the
  *       facts written so far, the empty lines still to come
  *   { kind: "city", no: 3, title, photo, tips: ["…"], empty: 3, safety,
- *     source }   a place (week 3: San Francisco): a photo and where it is
- *       from, the tips for the Beckers, the safety tip still to write
+ *     source, lines? }   a place (week 3: San Francisco): a photo and where
+ *       it is from, the tips for the Beckers, the safety tip still to write;
+ *       lines = [{ label, text? }] more lines under the tips (week 5: the
+ *       fact in the Passive, week 6: the drive and a tip for the road), a
+ *       line without text still to write
  *   { kind: "chart", no: 7, title, chart, sentences: ["…"], empty: 2 }
  *       the budget (week 4): the bar chart as far as it is drawn, the
  *       sentences under it
@@ -42,6 +45,8 @@ export function createSlides(task) {
           el("ul.kit-slide__facts.kit-slide__tips", {},
             s.tips.map((f) => el("li", { text: f })),
             Array.from({ length: s.empty ?? 0 }, () => el("li.is-empty", { "aria-label": "still to write" }))),
+          (s.lines ?? []).map((l) => el("p.kit-slide__more", {}, el("span.kit-slide__more-l", { text: l.label }),
+            l.text ? el("span", { text: ` ${l.text}` }) : el("span.kit-slide__blank", { "aria-label": "still to write" }))),
           s.safety ? el("p.kit-slide__safety", {}, el("span", { text: s.safety }), el("span.kit-slide__blank", { "aria-label": "still to write" })) : null));
     } else if (s.kind === "chart") {
       slide.append(

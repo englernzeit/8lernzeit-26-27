@@ -397,6 +397,21 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   are ours. G and E draw their bars from their own plan, so a bar is right
   within $50 of the learner's own number; Start's plan is given. Pictures in
   `assets/images/unit3/week4/` (the three chart types are drawn as SVG).
+- **Week 5 follows its worksheets** (`Woche5_Passive_*.pdf`): Step 1 opens
+  with the guide (the teacher's overview picture; the film and the grammar
+  booklet behind buttons; the booklet, `Woche5_Passive_Theorieheft.pdf`,
+  also opens beside the grammar tasks), then worksheet 1; worksheet 2 =
+  Step 2 (which picture, then the sentence, then the quiz); Step 3 = the
+  place cards (pages 4 and 5) and worksheet 3. The route of week 2 chooses
+  the place: its first stop after San Francisco is slide 4.
+- **Week 6 follows its worksheets** (`Woche6_Listening_*.pdf`, three
+  recordings): worksheet 1 = Step 1 (the MISSING poster), worksheet 2 =
+  Step 2 (Walt's five tips), worksheet 3 = Step 3 (the route's second stop
+  is slide 5). Bruno's size and his label are not in the recording but in
+  week 1's story; Help says so.
+- **The place cards are shared** by weeks 5, 6 and 7
+  (`js/data/lessons/california-places.js`: the nine cards per level, the
+  sheet to download, `placeCards()`, `beckerTips()`).
 - **Cards on screen:** Message, Example, Step 1–3, Done, Can do. Start shows
   German under the English, G-Kurs on a tap ("Deutsch"), E-Kurs none.
 - **The kit:** `js/kit/` (the widgets: `createX(task, ctx)`, reporting through
@@ -458,6 +473,15 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   right, "Useful words" under the chart) and `strip` (three small pictures
   with a letter and a caption over the task). The bars are sliders, so the
   card's swipe and its arrow keys leave them alone.
+  Weeks 5 and 6 added `place` (choose a place, then its fact or its drive),
+  `placecards`, `grammar` (the booklet) and the player `js/kit/audio.js`
+  (`task.audio`; the file is loaded into memory, so going back works on any
+  web server). A task can carry `figure` (a picture beside the task, above
+  it when wide). Extended: `gaps` (`poster`, note lines "~ …", `{~words}` =
+  contains, whole sentences, `tag` on a row's picture), `match` and `order`
+  (pictures), `write` (`pic`, `tag`), `slides` (`lines`). Cards that only
+  show something are listed once, in `SHOW_ONLY` (`js/kit/index.js`); the
+  PDF and the percentages leave them out.
 - **Stored:** `explorer:level` (Start / G / E, chosen once) and
   `explorer:lesson:<unit>:<section>:<level>`. Separate from the old keys.
 - **PDFs:** `js/utils/lessonPdf.js` writes the teacher's PDF (answers, the
@@ -468,7 +492,8 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   your route map"). A week names its sheets in `lesson.map`, or in
   `lesson.sheet` when the download is not a map: week 3's is the info card
   (`week3-info-{start,g,e}.pdf`, `icon: "paper"`), week 4's the price list
-  (`week4-prices-{start,g,e}.pdf`).
+  (`week4-prices-{start,g,e}.pdf`), weeks 5 and 6 the place cards
+  (`week5-places-{start,g,e}.pdf`); the booklet is `week5-grammar.pdf`.
 - **Verify:** every card at 1024×768 and 768×1024 on all three levels, the
   body of each card without overflow (the text panels scroll on purpose),
   a Check with a wrong answer, Help, Show the text, both PDFs.
@@ -480,6 +505,6 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   that device's localStorage, `explorer:preview`). To release the unit,
   delete both lines.
 
-Weeks 1 (Reading), 2 (Vocabulary), 3 (Mediation) and 4 (Charts) are built
-from the teacher's worksheets. While the unit is locked, nothing links to their
-pictures, PDFs and the film for students, but the files are on the public site.
+Weeks 1 (Reading), 2 (Vocabulary), 3 (Mediation), 4 (Charts), 5 (Grammar)
+and 6 (Listening) are built from the teacher's worksheets. While the unit is locked, nothing links to their
+pictures, PDFs, recordings and films for students, but the files are on the public site.

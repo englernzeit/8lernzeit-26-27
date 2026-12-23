@@ -614,6 +614,18 @@
   max-width: 100%;
 }
 
+/* two square pictures (week 5): as tall as the room allows, whole */
+.scene__pics--square {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+.scene__pics--square .scene__pic {
+  width: auto;
+  min-width: 0;
+}
+
 .scene__phrase {
   font-family: var(--display);
   font-weight: 600;
@@ -1309,6 +1321,197 @@
   padding: 16px;
 }
 
+/* upright iPad excepted: title and tools in one row, the instruction under both */
+@media (orientation: landscape) {
+  .lcard__head.has-tool > .lcard__intro,
+  .lcard__head.has-tool > .lcard__rules,
+  .lcard__head.has-tool > .lcard__note {
+    grid-column: 1 / -1;
+  }
+
+  .lcard__head.has-tool > .lcard__tools {
+    grid-row: 1;
+  }
+
+  /* the stamp needs its corner, also over a short instruction */
+  .lcard__head.has-tool {
+    min-height: 72px;
+    align-content: start;
+  }
+}
+
+/* Weeks 5 and 6: a picture beside the task, a wide one above it */
+.lfig--pic {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.lfig--pic img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 12px 28px -12px rgba(3, 8, 16, 0.9);
+}
+
+.lcard__body--fig:has(> .lfig--pic) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.lfig--wide {
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.lfig--wide img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(280px, 38vh);
+}
+
+.lfig--wide + .kit-choice .kit-choice__opts {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.lcard--place .lfig--wide img {
+  width: 100%;
+  max-height: 170px;
+}
+
+/* the booklet is open: the task needs the width more than its picture */
+.is-text-open .lfig--pic {
+  display: none;
+}
+
+.is-text-open .lcard__body--fig:has(> .lfig--pic) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* more than three pictures above a task: small ones, the words under them */
+.lstrip.lstrip--5,
+.lstrip.lstrip--6 {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+
+.lstrip--5 .lstrip__pic,
+.lstrip--6 .lstrip__pic {
+  display: block;
+}
+
+.lstrip--5 img,
+.lstrip--6 img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 405;
+}
+
+.lstrip--5 figcaption,
+.lstrip--6 figcaption {
+  margin-top: 8px;
+}
+
+.lstrip--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lstrip--2 .lstrip__pic {
+  display: block;
+}
+
+.lstrip--2 img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 560 / 300;
+}
+
+.lstrip--2 figcaption {
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.is-text-open .lstrip--5,
+.is-text-open .lstrip--6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* The guide (week 5): the overview picture as large as the card allows */
+.lcard--grammar .lcard__body {
+  overflow: hidden;
+}
+
+.lguide {
+  flex: 1 1 0 !important;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lguide__pic {
+  display: block;
+  width: min(100cqw, (100cqh - 36px) * 1800 / 731);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 12px 28px -12px rgba(3, 8, 16, 0.9);
+}
+
+.lguide__line {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.lguide > .kit-film {
+  display: none;
+}
+
+.lguide.is-film > .lguide__pic,
+.lguide.is-film > .lguide__line {
+  display: none;
+}
+
+.lguide.is-film > .kit-film {
+  display: block;
+  aspect-ratio: var(--ar, 16/9);
+  width: min(100cqw, 100cqh * 1280 / 832);
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.3), 0 16px 40px -16px rgba(3, 8, 16, 0.9);
+  animation: lpane-in 0.25s var(--ease);
+}
+
+/* beside a task: the booklet and a place card scroll inside the pane */
+.lcard__pane--placecards,
+.lcard__pane--grammar {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lcard__pane--placecards .kit-pcards {
+  padding: 14px;
+}
+
+.lcard__pane--placecards .kit-pcards__sheet {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.lcard__pane--placecards .kit-pcards__tabname {
+  display: none;
+}
+
+.lcard__pane--placecards .kit-pcards__tab,
+.lcard__pane--placecards .kit-pcards__tab img {
+  border-radius: 8px;
+}
+
+.lcard__pane--placecards .kit-pcards__tab {
+  padding: 3px;
+}
+
 @media (orientation: portrait) {
   .lhead {
     gap: 8px;
@@ -1485,6 +1688,41 @@
     gap: 8px;
   }
 
+  .lcard__body--fig:has(> .lfig--pic) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  /* the whole picture: as wide as the card, not cut to its height */
+  .scene__pics:has(> .scene__pic:only-child),
+  .scene__pics--square {
+    flex: none;
+  }
+
+  .scene__pics .scene__pic:only-child {
+    width: 100%;
+    height: auto;
+  }
+
+  .scene__pics--square .scene__pic {
+    flex: 1 1 0;
+    height: auto;
+  }
+
+  .lfig--pic:not(.lfig--wide) img {
+    width: auto;
+    height: 192px;
+    margin: 0 auto;
+  }
+
+  .lstrip.lstrip--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lstrip.lstrip--6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .lstrip__pic {
     grid-template-columns: 72px minmax(0, 1fr);
   }
@@ -1492,6 +1730,13 @@
   .lstrip__pic img {
     width: 72px;
     height: 72px;
+  }
+
+  .lstrip.lstrip--2 img,
+  .lstrip.lstrip--5 img,
+  .lstrip.lstrip--6 img {
+    width: 100%;
+    height: auto;
   }
 }
 

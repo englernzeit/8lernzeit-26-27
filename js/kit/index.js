@@ -8,7 +8,10 @@
  * week 3: say (pass on what is said: mediation), blog (cross out, mark),
  * info (a place's info card);
  * week 4: bars (a bar chart: read one, draw your own), budget (the plan for
- * $6,000), prices (the price list: circle your places).
+ * $6,000), prices (the price list: circle your places);
+ * week 5: place (choose your place of the route, then its task),
+ * placecards (the nine place cards), grammar (the grammar booklet);
+ * week 6: audio (the player, built into a task card by task.audio).
  * The look is this project's own (css/components/kit.css).
  */
 
@@ -38,6 +41,9 @@ import { createInfo } from "./info.js";
 import { createBars } from "./bars.js";
 import { createBudget } from "./budget.js";
 import { createPrices } from "./prices.js";
+import { createPlace } from "./place.js";
+import { createPlaceCards } from "./placecards.js";
+import { createGrammar } from "./grammar.js";
 
 export const KIT = {
   text: createText,
@@ -66,7 +72,10 @@ export const KIT = {
   bars: createBars,
   budget: createBudget,
   prices: createPrices,
+  place: createPlace,
+  placecards: createPlaceCards,
+  grammar: createGrammar,
 };
 
 /** Widgets that only show something; they are never counted as tasks. */
-export const SHOW_ONLY = new Set(["text", "words", "family", "comic", "story", "slides", "info"]);
+export const SHOW_ONLY = new Set(["text", "words", "family", "comic", "story", "slides", "info", "placecards", "grammar"]);

@@ -19,8 +19,9 @@
  * Old units never pass through here.
  */
 
-import { KIT } from "../kit/index.js";
+import { KIT, SHOW_ONLY } from "../kit/index.js";
 import { barChart } from "../kit/bars.js";
+import { createAudio } from "../kit/audio.js";
 import { el, RING, holdPictures, wakePictures } from "../kit/util.js";
 import { LESSONS } from "../data/lessons/index.js";
 import { getUnit } from "../data/units.js";
@@ -123,9 +124,9 @@ function buildLesson(root, lesson, level) {
   // the student's own sheet for this level (the teacher's PDF page): the map,
   // or (week 3) the info card
   const SHEET = lesson.sheet ?? lesson.map;
-  const sheetLink = (label) => el("a.lbtn.key.ex__sheet", {
-    href: SHEET.sheets[level], download: SHEET.file ?? "map.pdf",
-    html: `${SHEET.icon === "paper" ? PAPER : MAPSHEET}<span>${label}</span>`,
+  const sheetLink = (label, sheet = SHEET) => el("a.lbtn.key.ex__sheet", {
+    href: sheet.href ?? sheet.sheets[level], download: sheet.file ?? "map.pdf",
+    html: `${sheet.icon === "paper" ? PAPER : MAPSHEET}<span>${label}</span>`,
   });
 
   // the pictures of all cards wait until their card comes near (see go)
@@ -246,7 +247,7 @@ function buildLesson(root, lesson, level) {
       }
       const open = !main.classList.contains("is-text-open");
       // drawn fresh each time: a task shown here (the blog) shows the marks as they are now
-      if (open) pane.replaceChildren(KIT[card.type](card, { state: records[card.id]?.state ?? null }));
+      if (open) pane.replaceChildren(KIT[card.type](card, { state: records[card.id]?.state ?? null, peek: (id) => (id ? records[id]?.state ?? null : null) }));
       main.classList.toggle("is-text-open", open);
       pane.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
@@ -301,15 +302,24 @@ function buildLesson(root, lesson, level) {
       ? el("div.lfig", {}, barChart(task.chart),
         task.chart.words ? el("p.lfig__words", {}, el("strong", { text: "Useful words: " }), task.chart.words) : null)
       : null;
+    // a picture beside the task (week 5: the picnic), or over it when it is wide
+    const pic = task.figure && !fig
+      ? el(`figure.lfig.lfig--pic${task.figure.w / task.figure.h > 1.6 ? ".lfig--wide" : ""}`, {},
+        el("img", { src: task.figure.src, alt: task.figure.alt ?? "", decoding: "async", style: `aspect-ratio:${task.figure.w}/${task.figure.h}` }),
+        task.figure.caption ? el("figcaption", { text: task.figure.caption }) : null)
+      : null;
+    const wide = pic?.classList.contains("lfig--wide");
+    // the recording of a listening task (week 6: Road Trip Radio)
+    const audio = task.audio ? createAudio(task.audio) : null;
     // pictures above the task (week 4: the three surprises)
     const strip = task.strip
-      ? el("div.lstrip", {}, task.strip.map((p) => el("figure.lstrip__pic", {},
+      ? el(`div.lstrip.lstrip--${task.strip.length}`, { style: `--n:${task.strip.length}` }, task.strip.map((p) => el("figure.lstrip__pic", {},
         el("img", { src: p.src, alt: p.alt ?? "", decoding: "async" }),
         el("figcaption", {}, p.tag ? el("strong.lstrip__tag", { text: p.tag }) : null, p.caption))))
       : null;
-    const body = fig
-      ? el("div.lcard__body.lcard__body--fig", {}, fig, el("div.lfig__task", {}, widget))
-      : el("div.lcard__body", {}, strip, widget);
+    const body = fig || (pic && !wide)
+      ? el("div.lcard__body.lcard__body--fig", {}, fig ?? pic, el("div.lfig__task", {}, audio, widget))
+      : el("div.lcard__body", {}, audio, wide ? pic : null, strip, widget);
     if (task.after) {
       body.append(el("div.lcard__after", {}, el("span", { html: PENCIL }), el("p.lcard__after-t", {},
         task.after,
@@ -329,14 +339,15 @@ function buildLesson(root, lesson, level) {
     addCard(slot, node, main, "task", task);
   }
 
-  function showCard(slot, task, content, mod = "", tools = []) {
+  function showCard(slot, task, content, mod = "", tools = [], pane = null) {
     const node = el(`section.lcard.lcard--${slot}${mod}`, { "aria-label": task.title });
     const h = head(task);
+    const main = el("div.lcard__main", {}, h, content);
+    if (pane) tools = [...tools, textTool(main, pane)];
     if (tools.length) {
       h.classList.add("has-tool");
       h.append(el("div.lcard__tools", {}, tools));
     }
-    const main = el("div.lcard__main", {}, h, content);
     addCard(slot, node, main, "show");
   }
 
@@ -345,20 +356,22 @@ function buildLesson(root, lesson, level) {
    * key so the comic comes first. It loads only when asked for.
    */
   function filmTool(box, film) {
-    const label = el("span", { text: "Watch the film" });
+    const label = el("span", { text: film.label ?? "Watch the film" });
     const btn = el("button.lcard__tool", { type: "button", "aria-expanded": "false", html: FILM });
     btn.append(label);
     let video = null;
     btn.addEventListener("click", () => {
       if (!video) {
-        video = el("video.kit-comic__film", { controls: true, playsinline: true, preload: "metadata", poster: film.poster, "aria-label": film.alt ?? "The comic as a film" },
-          el("source", { src: film.src, type: "video/mp4" }));
+        video = el("video.kit-comic__film.kit-film", {
+          controls: true, playsinline: true, preload: "metadata", poster: film.poster, "aria-label": film.alt ?? "The comic as a film",
+          style: film.w ? `--ar:${film.w}/${film.h}` : null,
+        }, el("source", { src: film.src, type: "video/mp4" }));
         box.append(video);
       }
       const open = !box.classList.contains("is-film");
       box.classList.toggle("is-film", open);
       btn.setAttribute("aria-expanded", String(open));
-      label.textContent = open ? "Back to the comic" : "Watch the film";
+      label.textContent = open ? film.back ?? "Back to the comic" : film.label ?? "Watch the film";
       if (open) video.play().catch(() => {});
       else video.pause();
     });
@@ -376,7 +389,7 @@ function buildLesson(root, lesson, level) {
       // a scene: two pictures side by side (as tall as each other), the week's job in one line
       const cols = m.pictures.map((p) => `${(p.w / p.h).toFixed(3)}fr`).join(" ");
       showCard("message", m, el("div.lcard__body.scene", {},
-        el("div.scene__pics", { style: `grid-template-columns:${cols}` }, m.pictures.map((p) =>
+        el(`div.scene__pics${m.pictures.length > 1 && m.pictures.every((p) => p.w / p.h < 1.1) ? ".scene__pics--square" : ""}`, { style: `grid-template-columns:${cols}` }, m.pictures.map((p) =>
           el("img.scene__pic", { src: p.src, alt: p.alt, decoding: "async", style: `aspect-ratio:${p.w}/${p.h}` }))),
         el("div.scene__line", {},
           el("p.scene__phrase", { text: m.phrase }),
@@ -406,6 +419,19 @@ function buildLesson(root, lesson, level) {
     for (const c of step) {
       if (c.type === "info") {
         showCard(slot, c, el("div.lcard__body", {}, KIT.info(c)), ".lcard--info");
+      } else if (c.type === "placecards") {
+        const body = el("div.lcard__body", {}, KIT.placecards(c, ctxFor(c)));
+        if (c.sheet) body.append(el("div.lcard__after", {}, el("p.lcard__after-t", { text: c.sheetIntro ?? "" }), sheetLink(c.sheet)));
+        showCard(slot, c, body, ".lcard--placecards");
+      } else if (c.type === "grammar") {
+        // the guide: the teacher's overview picture; the film and the booklet behind keys
+        const box = el("div.lguide", {},
+          el("img.lguide__pic", { src: c.overview.src, alt: c.overview.alt, decoding: "async", style: `aspect-ratio:${c.overview.w}/${c.overview.h}` }),
+          c.words ? el("p.lguide__line", { lang: "de", text: c.words }) : null);
+        const tools = [];
+        if (c.film) tools.push(filmTool(box, c.film));
+        if (c.download) tools.push(el("a.lcard__tool", { href: c.download.href, download: c.download.file, html: `${DOWNLOAD}<span>${c.download.label}</span>` }));
+        showCard(slot, c, el("div.lcard__body", {}, box), ".lcard--grammar", tools, c);
       } else if (isReading(c)) {
         showCard(slot, c, el("div.lclip", {}, KIT[c.type](c)), ".lcard--input");
       } else {
@@ -510,7 +536,7 @@ function buildLesson(root, lesson, level) {
     // a widget that reads other cards (the route) looks again
     if (cards[i].task) onEnter.get(cards[i].task.id)?.();
     // a film stops when its card is left
-    view.querySelectorAll("video").forEach((v) => v.pause());
+    view.querySelectorAll("video, audio").forEach((v) => v.pause());
     // Help notes close when the card changes
     view.querySelectorAll(".lhelp").forEach((n) => (n.hidden = true));
     view.querySelectorAll(".lcard__tool--help").forEach((b) => b.setAttribute("aria-expanded", "false"));
@@ -633,7 +659,7 @@ function buildLesson(root, lesson, level) {
       nameInput.classList.add("is-missing");
       return;
     }
-    const counted = L.steps.flat().filter((c) => !isReading(c) && c.counted !== false);
+    const counted = L.steps.flat().filter((c) => !SHOW_ONLY.has(c.type) && c.counted !== false);
     const pct = percentDone();
     const doc = {
       title: `Week ${lesson.week} · ${lesson.competence} · ${lesson.title}`,
@@ -699,7 +725,7 @@ function planPercent(unit, section, level) {
   const records = getRecords(unit, section, level);
   if (!Object.keys(records).length) return null;
   const L = lesson.levels[level];
-  const ids = L.steps.flat().filter((c) => c.type !== "text" && c.type !== "story" && c.counted !== false).map((t) => t.id).concat("doneWhen");
+  const ids = L.steps.flat().filter((c) => !SHOW_ONLY.has(c.type) && c.counted !== false).map((t) => t.id).concat("doneWhen");
   return Math.round((100 * ids.filter((id) => records[id]?.result?.done).length) / ids.length);
 }
 

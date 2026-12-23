@@ -3,6 +3,10 @@
  * the other (each tap gives the next number; tap again to take it back).
  *
  * task.items = ["first event", "second event", …]   (shown shuffled)
+ * task.pics  = [{ tag: "A", src, alt, label }]   pictures in their place on
+ *              the sheet (A to E, not shuffled); task.items are then the
+ *              tags in the right order. task.also = { src, alt, caption }:
+ *              one more picture, not to number ("Wait a minute!")
  */
 
 import { el, shuffled, checkRow, showScore, mark } from "./util.js";
@@ -12,9 +16,16 @@ export function createOrder(task, ctx) {
   const wrap = el("div.kit-order");
   const list = el("div.kit-order__list");
 
-  const rows = shuffled(task.items).map((t) => {
+  const pic = new Map((task.pics ?? []).map((p) => [p.tag, p]));
+  if (task.pics) list.classList.add("kit-order__list--pics");
+  const nameOf = (t) => (pic.has(t) ? `${t}: ${pic.get(t).label ?? pic.get(t).alt ?? ""}` : t);
+  const rows = (task.pics ? task.pics.map((p) => p.tag) : shuffled(task.items)).map((t) => {
     const no = el("span.kit-order__no", { "aria-hidden": "true" });
-    const b = el("button.kit-order__item", { type: "button" }, no, el("span.kit-order__t", { text: t }));
+    const p = pic.get(t);
+    const b = p
+      ? el("button.kit-order__item.kit-order__item--pic", { type: "button" },
+        el("img", { src: p.src, alt: "", decoding: "async" }), el("span.kit-order__tag", { text: t }), no)
+      : el("button.kit-order__item", { type: "button" }, no, el("span.kit-order__t", { text: t }));
     b.addEventListener("click", () => {
       const k = state.seq.indexOf(t);
       if (k >= 0) state.seq.splice(k, 1);
@@ -32,7 +43,7 @@ export function createOrder(task, ctx) {
       const k = state.seq.indexOf(t);
       no.textContent = k >= 0 ? String(k + 1) : "";
       b.classList.toggle("is-set", k >= 0);
-      b.setAttribute("aria-label", k >= 0 ? `${k + 1}: ${t}` : t);
+      b.setAttribute("aria-label", k >= 0 ? `${k + 1}: ${nameOf(t)}` : nameOf(t));
     }
   }
 
@@ -47,6 +58,11 @@ export function createOrder(task, ctx) {
     push();
     return r;
   });
+  if (task.also) {
+    list.append(el("figure.kit-order__also", {},
+      el("img", { src: task.also.src, alt: task.also.alt ?? "", decoding: "async" }),
+      el("figcaption", { text: task.also.caption })));
+  }
   wrap.append(list, check);
 
   function push() {
@@ -56,7 +72,7 @@ export function createOrder(task, ctx) {
       score: task.items.filter(okAt).length,
       total: task.items.length,
       items: state.seq.length
-        ? state.seq.map((t, k) => ({ label: "", answer: `${k + 1}. ${t}`, ok: state.checked ? okAt(t) : undefined }))
+        ? state.seq.map((t, k) => ({ label: "", answer: `${k + 1}. ${nameOf(t)}`, ok: state.checked ? okAt(t) : undefined }))
         : [{ label: "", answer: "" }],
     });
   }

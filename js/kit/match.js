@@ -4,6 +4,8 @@
  *
  * task.pairs = [[left, right], …]   (the right column is shuffled)
  * task.heads = ["In the text", "Means"]   optional column heads
+ * A left item may be a picture: { src, alt, tag: "A" } (week 5: which
+ * picture is it?); the pictures stand in a grid, in their order.
  * Tap a left card, then its partner. Tap a paired card to undo the pair.
  */
 
@@ -13,7 +15,9 @@ const COLOURS = 6; // pair colours in the CSS (kit-pair--0 … 5)
 
 export function createMatch(task, ctx) {
   const state = ctx.state ?? { pairs: {}, checked: false };
-  const wrap = el("div.kit-match");
+  const pics = task.pairs.some(([l]) => typeof l === "object");
+  const wrap = el(`div.kit-match${pics ? ".kit-match--pics" : ""}`);
+  const nameOf = (l) => (typeof l === "object" ? l.tag : l);
   let selected = null;
 
   const leftCol = el("div.kit-match__col");
@@ -24,7 +28,10 @@ export function createMatch(task, ctx) {
   }
 
   const lefts = task.pairs.map(([l], i) => {
-    const b = el("button.kit-mcard", { type: "button", text: l });
+    const b = typeof l === "object"
+      ? el("button.kit-mcard.kit-mcard--pic", { type: "button", "aria-label": `${l.tag}: ${l.alt ?? ""}` },
+        el("img", { src: l.src, alt: "", decoding: "async" }), el("span.kit-mcard__tag", { text: l.tag }))
+      : el("button.kit-mcard", { type: "button", text: l });
     b.addEventListener("click", () => {
       if (state.pairs[i] != null) {
         delete state.pairs[i];
@@ -64,7 +71,7 @@ export function createMatch(task, ctx) {
   // Pair colours follow the left card's position, so they stay stable
   function paint() {
     lefts.forEach((b, i) => {
-      b.className = "kit-mcard";
+      b.className = `kit-mcard${pics ? " kit-mcard--pic" : ""}`;
       if (state.pairs[i] != null) b.classList.add("is-paired", `kit-pair--${i % COLOURS}`);
       if (selected === i) b.classList.add("is-selected");
     });
@@ -102,7 +109,7 @@ export function createMatch(task, ctx) {
       checked: state.checked,
       score: task.pairs.filter((_, i) => okAt(i)).length,
       total: task.pairs.length,
-      items: task.pairs.map(([l], i) => ({ label: l, answer: state.pairs[i] ?? "", ok: state.checked ? okAt(i) : undefined })),
+      items: task.pairs.map(([l], i) => ({ label: nameOf(l), answer: state.pairs[i] ?? "", ok: state.checked ? okAt(i) : undefined })),
     });
   }
 

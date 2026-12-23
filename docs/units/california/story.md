@@ -1,6 +1,6 @@
 # Unit 3 story plan: A travel guide for the Beckers
 
-Draft of 22 Dec 2026, from the teacher's notes and the worksheets of weeks 1 to 4 ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`, `Woche2_Vocabulary_LE|GKurs|EKurs.pdf`, `Woche3_Mediation_LE|GKurs|EKurs.pdf`, `Woche4_Charts_LE|GKurs|EKurs.pdf`, and the comic as a film, `Beckers_Film_Subtitles.mp4`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
+Draft of 22 Dec 2026, from the teacher's notes and the worksheets of weeks 1 to 6 ("Instructions Unit 3": `Instructions Unit 3.md`, `Woche1_Reading_LE|GKurs|EKurs.pdf`, `Woche2_Vocabulary_LE|GKurs|EKurs.pdf`, `Woche3_Mediation_LE|GKurs|EKurs.pdf`, `Woche4_Charts_LE|GKurs|EKurs.pdf`, `Woche5_Passive_LE|GKurs|EKurs.pdf` with `Woche5_Passive_Theorieheft.pdf` and `The_Picnic_Mystery_Subtitles.mp4`, `Woche6_Listening_LE|GKurs|EKurs.pdf` with `Woche6_Audio_Teil1|2|3.mp3`, and the comic as a film, `Beckers_Film_Subtitles.mp4`). One page: the story that runs under the nine Lernzeit weeks. Where this plan and the worksheets differ, the worksheets win. Dates, the presentation app and the grading criteria are still open.
 
 ## The premise
 
@@ -39,8 +39,8 @@ Each week opens with a short message from the Beckers that asks for the next pie
 | 2 | Vocabulary | "Where should we go next?" (the Beckers at a signpost) | Slide 1: the route map with San Francisco and three places, the route and the agency's name (and logo, slogan from G-Kurs); slide 2: five useful facts |
 | 3 | Mediation | "Thomas needs your help" (the Beckers at the Golden Gate, full of questions) | Slide 3: San Francisco, a photo and its source, a tip for each Becker and one safety tip |
 | 4 | Charts | "Where did the money go?" (the Beckers in Italy last summer, the purse empty) | Slide 7: the plan for $6,000 as a bar chart, with sentences under it (prices from the price list) |
-| 5 | Grammar (passive) | "What is special about the places?" | Slide 4: place 2, with a fact in the passive, and one about San Francisco |
-| 6 | Listening | Travel tips on the class speaker | Slide 5: place 3 |
+| 5 | Grammar (passive) | "The sandwiches were eaten! But who did it?" (the picnic in Yosemite) | Slide 4: place 2, with tips and a fact in the passive (E: two); a fact about the Golden Gate Bridge on slide 3 |
+| 6 | Listening | "We have a big problem!" (Ben calls Road Trip Radio) | Slide 5: place 3, with the drive, tips and one of Walt's tips for the road (E: two) |
 | 7 | Writing | "Why should we go there?" | Slide 6: place 4, a connected recommendation |
 | 8 | Speaking (dialogue) | The four questions, asked by a partner | From slides to talk: cue cards (five words a slide at most), answers to the four questions, a timed run |
 | 9 | Speaking (presentation) | Unexpected questions: the budget, "What if ...?", "Our bag was stolen" | Slide 8: pack the Beckers' bag and say goodbye; a timed run |
@@ -73,6 +73,14 @@ Four worksheets. Thomas speaks very little English, so the student goes between 
 ## Week 4: a plan for $6,000
 
 Four worksheets. Last summer the Beckers spent ten days in Italy, and at the end the purse was empty: where did the money go? First the student tells three kinds of chart apart (bar, pie, line), then reads the chart of the Italy holiday, €4,000 in all: hotels €2,000, food €1,000, car and petrol €500, tickets €300, extras €200 (*the biggest part*, *more than*, *half*). Then the price list, "What does it cost?" (worksheet 4): a motel $150 or a hotel $200 a night, food $70, $100 or $170 a day, a rental car with petrol $85 a day, and the tickets for the ten places (some are free: the best things often are). The student circles four places: San Francisco and the three from their route. With these prices they plan the 14 days for $6,000 in five parts (hotels, food, car, tickets, extras; E-Kurs keeps at least $100 for extras), draw the plan as a bar chart and describe it. Then come the surprises: Thomas drops his camera into the ocean ($300), Ben eats too many burgers ($150 more for food), Anna gets a parking ticket ($90). Can the plan still pay for it? E-Kurs changes the plan and says why. The result is slide 7: the plan as a bar chart, with sentences under it.
+
+## Week 5: the picnic mystery
+
+The Beckers leave their picnic in Yosemite for five minutes. When they come back, the basket was opened, the sandwiches were eaten, the map was torn, the apples were thrown on the ground, Anna's red notebook was stolen and Bruno was hung in a tree. Who did it? A fat raccoon. Then six big moments of California in the passive (gold 1848, cable cars 1873, the Hollywood Sign 1923, the Golden Gate Bridge 1937, the Winter Olympics 1960, Alcatraz until 1963). From here on the nine place cards help with every place: the drive, a tip for each Becker, how to stay safe, a fact.
+
+## Week 6: Road Trip Radio
+
+On the road, Ben calls Sunny at Road Trip Radio: Bruno is gone. He was last seen at a gas station near King City at half past eight; Ben put him on the roof of the car because he needed two hands for his burger. Walt, a truck driver, gives five tips for the road and then sees something blue on the front of his truck. They meet at Rosie's Diner near Santa Barbara at one o'clock. Next time Bruno travels in the car, with a seat belt.
 
 ## The finale: the Travel Fair
 
