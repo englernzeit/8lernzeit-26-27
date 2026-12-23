@@ -31,7 +31,9 @@ and no CI. Commit messages explain *why*, in prose, and end with the
 
 ```
 index.html          <main id="app">, loads js/app.js
-js/app.js           registers three routes, mounts the router
+js/app.js           registers three routes, mounts the router; a page's own
+                    code (sectionView, or lessonView and the kit) is fetched
+                    only when that page opens (dynamic import)
 js/router.js        hash router; unknown route → the map
 js/views/
   mapView.js        the night island, the four unit pins, Today's Plan
@@ -61,6 +63,13 @@ Routes, exactly three:
 | `#/` | the map |
 | `#/unit/:unitId` | the unit's competence grid |
 | `#/unit/:unitId/:sectionId` | a competence page |
+
+The map and the unit page load only a few small files. A competence page
+fetches `sectionView.js` (with all the old exercises and texts) when it
+opens, and a lesson week fetches `lessonView.js`, the kit and the weeks;
+the unit page fetches its kind in the background, so the tap on a card is
+quick. A view that loads its code first checks `router.version` before it
+draws, so a learner who has moved on meanwhile is not pulled back.
 
 ## 3. The content model
 
@@ -269,6 +278,16 @@ If the text describes an interaction, implement it or change the text.
 the transformed container; single-line `<input>` was the fix. The pager is off
 now, but if it ever comes back, so does that.
 
+**A lesson builds all its cards at once, and a picture loads as soon as it
+has an address, even on a hidden card.** So while `renderLessonView` builds,
+`el("img", { src })` (and `srcset`) writes the address into `data-src`
+(`holdPictures` in `js/kit/util.js`); `go()` wakes the pictures of the card on
+screen, then its two neighbours. `loading="lazy"` does not help here: the
+cards are stacked on top of each other, so all of them count as on screen. A
+widget that makes a picture later (a tap, a side pane) is not held. The
+comic's grid shows 520px copies (`comic-*-s.jpg`, through `srcset`); the full
+picture opens on a tap.
+
 **`checklistStore.js` claims it is "the ONLY use of localStorage in the app".**
 That comment is stale — `answersStore.js` is now by far the heaviest user.
 
@@ -342,7 +361,8 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   `assets/images/unit3/week1/` (the comic per level, six panels each).
   The comic also exists as a 58-second film with English subtitles
   (`Instructions Unit 3/Beckers_Film_Subtitles.mp4`, 1080p, 37 MB). On the
-  site it is `assets/video/unit3/beckers-film.mp4` (720p, 10 MB, with a
+  site it is `assets/video/unit3/beckers-film.mp4` (720p, 4.6 MB, about
+  0.65 Mbit/s, so a class can stream it at once on one Wi-Fi; with a
   poster frame; Cloudflare Pages takes 25 MB a file at most). It waits
   behind "Watch the film" on the comic card of every level, is loaded
   only on that tap, plays in the comic's place, and "Back to the comic"

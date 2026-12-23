@@ -21,7 +21,7 @@
 
 import { KIT } from "../kit/index.js";
 import { barChart } from "../kit/bars.js";
-import { el, RING } from "../kit/util.js";
+import { el, RING, holdPictures, wakePictures } from "../kit/util.js";
 import { LESSONS } from "../data/lessons/index.js";
 import { getUnit } from "../data/units.js";
 import { LEVELS, getLevel, setLevel, levelLabel, getRecords, saveRecord } from "../state/lessonStore.js";
@@ -128,6 +128,8 @@ function buildLesson(root, lesson, level) {
     html: `${SHEET.icon === "paper" ? PAPER : MAPSHEET}<span>${label}</span>`,
   });
 
+  // the pictures of all cards wait until their card comes near (see go)
+  holdPictures(true);
   const view = el(`div.lesson.lesson--u${unitInfo?.number ?? 0}`, { "data-level": level });
   const tasks = []; // counted tasks: { id, slot, title }
   const cards = []; // { slot, node, kind, task?, stamp?, back, next }
@@ -489,6 +491,7 @@ function buildLesson(root, lesson, level) {
   const sheet = el("main.lsheet");
   cards.forEach(({ node }) => sheet.append(node));
   view.append(sheet);
+  holdPictures(false);
 
   pos = Math.min(records._pos?.state ?? 0, cards.length - 1);
 
@@ -500,6 +503,10 @@ function buildLesson(root, lesson, level) {
       node.classList.toggle("is-before", k < i);
       node.inert = k !== i;
     });
+    // this card's pictures first; when they are in, the neighbours', so a
+    // swipe finds them ready without taking the line from this card
+    wakePictures(cards[i].node);
+    whenPicturesIn(cards[i].node).then(() => [i - 1, i + 1].forEach((k) => cards[k] && wakePictures(cards[k].node)));
     // a widget that reads other cards (the route) looks again
     if (cards[i].task) onEnter.get(cards[i].task.id)?.();
     // a film stops when its card is left
@@ -673,6 +680,15 @@ function buildLesson(root, lesson, level) {
 
   go(pos);
   return view;
+}
+
+/** Resolves when every picture of a card has loaded (or failed). */
+function whenPicturesIn(node) {
+  const waiting = [...node.querySelectorAll("img[src]")].filter((img) => !img.complete);
+  return Promise.all(waiting.map((img) => new Promise((done) => {
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  })));
 }
 
 /** Completeness of another week of this unit on this iPad (null = never opened). */

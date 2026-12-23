@@ -20,6 +20,26 @@ export function shuffled(arr) {
   return a;
 }
 
+/*
+ * Pictures wait for their card. A lesson builds all its cards at once, and
+ * a picture starts loading as soon as it has an address, even on a hidden
+ * card. While lessonView holds pictures, an <img> keeps its address in
+ * data-src (and data-srcset); wakePictures() hands it over when its card
+ * comes near.
+ */
+let holding = false;
+export function holdPictures(on) {
+  holding = on;
+}
+export function wakePictures(node) {
+  node.querySelectorAll("img[data-src]").forEach((img) => {
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    img.removeAttribute("data-srcset");
+    img.removeAttribute("data-src");
+  });
+}
+
 /**
  * Tiny element builder: el("div.card.card--x", { onclick, text, html, attrs }, ...children)
  */
@@ -29,7 +49,8 @@ export function el(spec, props = {}, ...children) {
   if (classes.length) node.className = classes.join(" ");
   for (const [k, v] of Object.entries(props)) {
     if (v == null || v === false) continue;
-    if (k === "text") node.textContent = v;
+    if ((k === "src" || k === "srcset") && holding && tag === "img") node.setAttribute(`data-${k}`, v);
+    else if (k === "text") node.textContent = v;
     else if (k === "html") node.innerHTML = v;
     else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
     else if (k === "style") node.style.cssText = v;

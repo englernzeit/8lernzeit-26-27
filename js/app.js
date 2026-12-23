@@ -14,12 +14,36 @@
 import { Router } from "./router.js";
 import { renderMapView } from "./views/mapView.js";
 import { renderUnitView } from "./views/unitView.js";
-import { renderSectionView } from "./views/sectionView.js";
-import { renderLessonView } from "./views/lessonView.js";
-import { LESSONS } from "./data/lessons/index.js";
-import { PREVIEW_KEY } from "./data/units.js";
+import { PREVIEW_KEY, getUnit } from "./data/units.js";
 
 const appRoot = document.getElementById("app");
+
+/*
+ * A page loads only its own code. The old competence pages (Units 1 and 2:
+ * sectionView with all their exercises and texts) and the lesson pages
+ * (Unit 3 on: lessonView, the kit, the weeks) are fetched when one of them
+ * is opened, so a week of Unit 3 does not wait for Unit 1's texts.
+ */
+const loadLessons = () => import("./data/lessons/index.js");
+const loadLesson = () => import("./views/lessonView.js");
+const loadSection = () => import("./views/sectionView.js");
+
+async function renderWeek(root, unit, section) {
+  const version = router.version;
+  const { LESSONS } = await loadLessons();
+  const view = LESSONS[`${unit}/${section}`]
+    ? (await loadLesson()).renderLessonView
+    : (await loadSection()).renderSectionView;
+  if (version !== router.version) return; // the learner moved on while it loaded
+  view(root, unit, section);
+}
+
+// On a unit page, fetch the code of its weeks while the learner looks around
+function renderUnit(root, unit) {
+  renderUnitView(root, unit);
+  const later = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 800));
+  later(() => (getUnit(unit)?.system === 2 ? Promise.all([loadLessons(), loadLesson()]) : loadSection()).catch(() => {}));
+}
 
 const router = new Router(appRoot, [
   { pattern: /^\/?$/, render: renderMapView },
@@ -37,12 +61,8 @@ const router = new Router(appRoot, [
       location.reload();
     },
   },
-  { pattern: /^\/unit\/([\w-]+)$/, render: renderUnitView },
-  {
-    pattern: /^\/unit\/([\w-]+)\/([\w-]+)$/,
-    render: (root, unit, section) =>
-      (LESSONS[`${unit}/${section}`] ? renderLessonView : renderSectionView)(root, unit, section),
-  },
+  { pattern: /^\/unit\/([\w-]+)$/, render: renderUnit },
+  { pattern: /^\/unit\/([\w-]+)\/([\w-]+)$/, render: renderWeek },
 ]);
 
 router.start();

@@ -13,6 +13,9 @@ export class Router {
   constructor(root, routes) {
     this.root = root;
     this.routes = routes;
+    // counts every route change, so a view that loads its code first can
+    // tell whether the learner has moved on in the meantime
+    this.version = 0;
   }
 
   start() {
@@ -27,6 +30,7 @@ export class Router {
 
   resolve() {
     const path = window.location.hash.replace(/^#/, "") || "/";
+    this.version++;
 
     for (const route of this.routes) {
       const match = path.match(route.pattern);

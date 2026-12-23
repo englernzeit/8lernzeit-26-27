@@ -68,7 +68,11 @@ const FILM = {
 const comic = (level, extra) => ({
   type: "comic",
   title: "Meet the Beckers",
-  panels: COMIC_SCENES.map((scene, i) => img(`comic-${level}-${i + 1}`, `${scene}: “${BUBBLES[level][i]}”`)),
+  // small = a 520px copy for the grid; the full picture opens when a panel is tapped
+  panels: COMIC_SCENES.map((scene, i) => ({
+    ...img(`comic-${level}-${i + 1}`, `${scene}: “${BUBBLES[level][i]}”`),
+    small: `${IMG}comic-${level}-${i + 1}-s.jpg`,
+  })),
   film: FILM,
   ...extra,
 });

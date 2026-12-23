@@ -16,7 +16,13 @@ export function createComic(task) {
 
   task.panels.forEach((p, i) => {
     const b = el("button.kit-comic__panel", { type: "button", "aria-label": `Panel ${i + 1}: ${p.alt ?? ""}. Tap to see it large.` },
-      el("img", { src: p.src, alt: "", decoding: "async" }));
+      // the grid takes the small copy where it is sharp enough (an iPad
+      // shows a panel about 250px wide); a bigger screen takes the full one
+      el("img", {
+        srcset: p.small ? `${p.small} 520w, ${p.src} 713w` : null,
+        sizes: p.small ? "(min-width: 1200px) 400px, 250px" : null,
+        src: p.small ?? p.src, alt: "", decoding: "async",
+      }));
     b.addEventListener("click", () => {
       big.src = p.src;
       big.alt = p.alt ?? "";
