@@ -83,6 +83,10 @@ export const UNITS = [
     cardPos: { x: 37.0, y: 8.0 },
     // Grammar (tense revision) has content ready, so it leads.
     sections: competenceSections("grammar"),
+    // Finished with the class: closed for students, open in the teacher's preview.
+    locked: true,
+    preview: true,
+    badge: "Closed",
   },
   {
     id: "best-days",
@@ -108,6 +112,10 @@ export const UNITS = [
       "speaking",
       "revision",
     ),
+    // Finished with the class: closed for students, open in the teacher's preview.
+    locked: true,
+    preview: true,
+    badge: "Closed",
   },
   {
     id: "california",
@@ -151,10 +159,11 @@ export const UNITS = [
 ];
 
 /**
- * Teacher preview. A unit marked `preview` stays locked ("Coming soon") for
- * students, but opens on a device where the teacher has visited #/preview
- * (#/preview/off closes it again). The switch lives in this device's
- * localStorage only, so the students' iPads never see an unfinished unit.
+ * Teacher preview. A unit marked `preview` stays locked for students (its card
+ * says "Coming soon", or the unit's own `badge`: "Closed"), but opens on a
+ * device where the teacher has visited #/preview (#/preview/off closes it
+ * again). The switch lives in this device's localStorage only, so the
+ * students' iPads never see it.
  */
 export const PREVIEW_KEY = "explorer:preview";
 

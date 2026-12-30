@@ -79,6 +79,9 @@ export function renderMapView(root) {
 
 /* ================= pieces ====================================== */
 
+/** What a locked unit says: not there yet, or already closed again. */
+const lockWord = (unit) => unit.badge ?? "Coming soon";
+
 /** The glowing numbered pin standing on the unit's region. */
 function buildPin(unit) {
   const pin = document.createElement("div");
@@ -87,7 +90,7 @@ function buildPin(unit) {
   pin.style.setProperty("--y", `${unit.pinPos.y}%`);
   if (unit.locked) {
     pin.classList.add("map-pin--locked");
-    pin.setAttribute("aria-label", `Unit ${unit.number}: ${unit.label} — coming soon`);
+    pin.setAttribute("aria-label", `Unit ${unit.number}: ${unit.label} — ${lockWord(unit).toLowerCase()}`);
   } else {
     pin.setAttribute("role", "button");
     pin.tabIndex = 0;
@@ -115,7 +118,7 @@ function buildCard(unit) {
   card.style.setProperty("--y", `${unit.cardPos.y}%`);
   if (unit.locked) {
     card.classList.add("unit-card--locked");
-    card.setAttribute("aria-label", `Unit ${unit.number}: ${unit.label} — coming soon`);
+    card.setAttribute("aria-label", `Unit ${unit.number}: ${unit.label} — ${lockWord(unit).toLowerCase()}`);
     card.setAttribute("aria-disabled", "true");
   } else {
     card.tabIndex = 0;
@@ -153,7 +156,7 @@ function buildCard(unit) {
 
   card.append(header, title, rule, desc);
 
-  // A locked unit shows a "coming soon" badge instead of being openable.
+  // A locked unit shows a badge instead of being openable.
   if (unit.locked) {
     const badge = document.createElement("span");
     badge.className = "unit-card__lock";
@@ -161,7 +164,7 @@ function buildCard(unit) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' +
-      "<span>Coming soon</span>";
+      `<span>${lockWord(unit)}</span>`;
     card.appendChild(badge);
   }
   return card;

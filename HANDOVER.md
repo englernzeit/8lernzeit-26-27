@@ -539,6 +539,9 @@ Unit 3 is a nine-week project ("A travel guide for the Beckers", story in
   the teacher opens `#/preview` once on a device to see it there
   (`#/preview/off` closes it; a flag in that device's localStorage,
   `explorer:preview`). To release a unit, delete both lines.
+- **Units 1 and 2 are closed since 30 Dec 2026** (the class works on Unit 3
+  now). Same switch, plus `badge: "Closed"`, the word on the card. To open
+  one again, delete its three lines (`locked`, `preview`, `badge`).
 
 All nine weeks are built from the teacher's worksheets: 1 Reading,
 2 Vocabulary, 3 Mediation, 4 Charts, 5 Grammar, 6 Listening, 7 Writing,
